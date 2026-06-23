@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 跨境收入看板</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#f0fdf4 0%,#f0f9ff 100%);min-height:100vh;padding:24px;color:#374151}
+.container{max-width:1100px;margin:0 auto}
+.header{text-align:center;padding:20px 0}
+.header h1{font-size:26px;font-weight:700;color:#065f46}
+.card{background:#fff;border-radius:14px;padding:18px 22px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,0.05);border:1px solid #e5e7eb}
+.section-title{font-size:14px;font-weight:600;color:#065f46;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #d1fae5}
+
+/* 顶部控制栏 */
+.top-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.top-bar label{font-size:13px;font-weight:600;color:#065f46}
+.top-bar select{padding:7px 12px;border:1.5px solid #d1fae5;border-radius:8px;font-size:13px;background:#fff}
+.btn-sm{padding:6px 14px;border:none;border-radius:7px;font-size:12px;cursor:pointer;font-weight:500}
+.btn-rate{background:#e0f2fe;color:#0369a1}
+.btn-rate:hover{background:#bae6fd}
+
+/* 汇总卡片 */
+.summary-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.sum-box{text-align:center;padding:16px 8px;border-radius:12px}
+.sum-box .num{font-size:22px;font-weight:700}
+.sum-box .sub{font-size:11px;margin-top:2px;opacity:.7}
+.sb-gmv{background:#e0f2fe;color:#0369a1}
+.sb-inc{background:#dcfce7;color:#15803d}
+.sb-ref{background:#ffe4e6;color:#b91c1c}
+.sb-rate{background:#fff7ed;color:#c2410c}
+.sb-profit{background:#ede9fe;color:#5b21b6}
+.sb-margin{background:#fce7f3;color:#be185d}
+
+/* 成本结构条 */
+.cost-breakdown{margin-bottom:14px}
+.cost-bar-wrap{display:flex;height:26px;border-radius:13px;overflow:hidden;margin-top:4px}
+.cost-bar-seg{transition:width .4s}
+.cost-bar-seg:nth-child(1){background:#4ade80}
+.cost-bar-seg:nth-child(2){background:#f97316}
+.cost-bar-seg:nth-child(3){background:#3b82f6}
+.cost-bar-seg:nth-child(4){background:#ec4899}
+.cost-bar-seg:nth-child(5){background:#8b5cf6}
+.cost-bar-seg:nth-child(6){background:#6b7280}
+.cost-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:#6b7280;margin-top:6px}
+.cost-legend span{display:flex;align-items:center;gap:4px}
+.cost-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+/* 利润Tab */
+.profit-tabs{display:flex;gap:6px;margin-bottom:12px}
+.profit-tab{padding:6px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid #d1fae5;background:#fff;color:#6b7280}
+.profit-tab.active{background:#14b8a6;color:#fff;border-color:#14b8a6}
+.profit-tab:hover:not(.active){background:#f0fdf4}
+.row-loss{background:#fef2f2}
+.row-warn{background:#fffbeb}
+.tag-bad{color:#e11d48;font-weight:700}
+.tag-warn{color:#d97706;font-weight:600}
+.tag-good{color:#16a34a;font-weight:600}
+
+/* 筛选 */
+.filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;background:#f0fdf4;border-radius:10px;border:1px dashed #a7f3d0}
+.filter-bar label{font-size:13px;font-weight:600;color:#065f46}
+.filter-bar select{padding:6px 10px;border:1.5px solid #d1fae5;border-radius:7px;font-size:13px}
+
+/* 双表格行 */
+.tables-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.tables-row .card{margin-bottom:0}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 6px;font-size:11px;font-weight:600;color:#6b7280;background:#ecfdf5;border-bottom:2px solid #d1fae5}
+td{padding:7px 6px;border-bottom:1px solid #f3f4f6}
+tr:hover td{background:#f0fdf4}
+.text-right{text-align:right}
+.text-center{text-align:center}
+.money-good{color:#16a34a;font-weight:600}
+.money-bad{color:#e11d48;font-weight:600}
+.money-neutral{color:#374151;font-weight:600}
+
+/* 费用效率条 */
+.fee-bar-wrap{width:100%;height:18px;background:#f3f4f6;border-radius:9px;overflow:hidden;display:flex;margin-top:3px}
+.fee-bar-pf{background:#14b8a6;height:100%;transition:width .3s}
+.fee-bar-ship{background:#f97316;height:100%;transition:width .3s}
+.fee-legend{display:flex;gap:16px;font-size:11px;color:#6b7280;margin-top:6px}
+.fee-legend span{display:flex;align-items:center;gap:4px}
+.fee-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.fee-compare-chart{width:100%;max-height:300px}
+.fee-note{font-size:11px;color:#9ca3af;margin-top:6px;line-height:1.5}
+.fee-compare-table{font-size:12px}
+.fee-compare-table td{padding:5px 8px}
+
+/* 汇率面板 */
+.rate-panel{display:none;margin-top:8px}
+.rate-panel.show{display:block}
+.rate-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.rate-item{display:flex;align-items:center;gap:6px;font-size:12px;padding:4px 8px;background:#f8fafc;border-radius:6px}
+.rate-item label{font-weight:600;color:#374151;white-space:nowrap}
+.rate-item input{width:80px;padding:4px 6px;border:1px solid #d1fae5;border-radius:5px;font-size:12px;text-align:right}
+.rate-item .rate-eq{color:#9ca3af;font-size:11px}
+
+.tag-warn{color:#d97706;font-weight:600}
+.tag-bad{color:#e11d48;font-weight:600}
+.tag-good{color:#16a34a;font-weight:600}
+
+@media(max-width:720px){
+  body{padding:10px}
+  .summary-row{grid-template-columns:repeat(3,1fr)}
+  .tables-row{grid-template-columns:1fr}
+  .card{padding:12px 14px}
+  .sum-box .num{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header"><h1>🌍 跨境收入看板</h1></div>
+
+<div class="card">
+  <div class="top-bar">
+    <label>显示币种：</label>
+    <select id="displayCurrency">
+      <option value="CNY">🇨🇳 CNY 人民币</option>
+      <option value="USD">🇺🇸 USD 美元</option>
+      <option value="EUR">🇪🇺 EUR 欧元</option>
+    </select>
+    <button class="btn-sm btn-rate" id="btnToggleRate">📐 编辑汇率</button>
+    <span style="font-size:11px;color:#9ca3af;margin-left:4px;" id="rateStatus">⏳ 获取汇率中...</span>
+  </div>
+
+  <!-- 汇率面板 -->
+  <div class="rate-panel" id="ratePanel">
+    <div class="section-title">📐 汇率参考（1 USD = ? 点击数字编辑，自动保存）</div>
+    <div class="rate-grid" id="rateGrid"></div>
+  </div>
+
+  <!-- 汇总 -->
+  <div class="summary-row">
+    <div class="sum-box sb-gmv"><div class="num" id="sumGMV">¥0</div><div class="sub" id="subGMV"></div></div>
+    <div class="sum-box sb-inc"><div class="num" id="sumIncome">¥0</div><div class="sub">实际收入</div></div>
+    <div class="sum-box sb-profit"><div class="num" id="sumProfit">¥0</div><div class="sub">🟢 净利润</div></div>
+    <div class="sum-box sb-margin"><div class="num" id="sumMargin">0%</div><div class="sub">📊 利润率</div></div>
+    <div class="sum-box sb-ref"><div class="num" id="sumRefund">¥0</div><div class="sub" id="subRefund"></div></div>
+    <div class="sum-box sb-rate"><div class="num" id="sumRefundRate">0%</div><div class="sub">退款率</div></div>
+  </div>
+
+  <!-- 成本结构条 -->
+  <div class="card" style="margin-bottom:14px;padding:14px 22px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;font-weight:600;color:#065f46;">💰 收入流向</span>
+      <span style="font-size:11px;color:#9ca3af;" id="costTip"></span>
+    </div>
+    <div class="cost-bar-wrap" id="costBar"></div>
+    <div class="cost-legend" id="costLegend"></div>
+  </div>
+
+  <!-- 筛选 -->
+  <div class="filter-bar">
+    <label>🔍 平台：</label><select id="filterPlatform"><option value="全部">全部</option></select>
+    <label>站点：</label><select id="filterSite"><option value="全部">全部</option></select>
+  </div>
+
+  <!-- 跨境利润核算 -->
+  <div class="card">
+    <div class="section-title">💎 跨境利润核算</div>
+    <div class="profit-tabs">
+      <div class="profit-tab active" data-tab="platform">按平台</div>
+      <div class="profit-tab" data-tab="site">按站点</div>
+      <div class="profit-tab" data-tab="sku">按 SKU</div>
+    </div>
+    <div id="profitTable"></div>
+  </div>
+
+  <!-- 平台 + 站点 -->
+  <div class="tables-row">
+    <div class="card"><div class="section-title">📋 按平台统计</div><div id="platformTable"></div></div>
+    <div class="card"><div class="section-title">🏪 按站点/市场统计</div><div id="siteTable"></div></div>
+  </div>
+
+  <!-- 币种统计 -->
+  <div class="card"><div class="section-title">💱 按币种统计</div><div id="currencyTable"></div></div>
+
+  <!-- 店铺 + SKU -->
+  <div class="tables-row">
+    <div class="card"><div class="section-title">🏪 按店铺分析</div><div id="storeTable"></div></div>
+    <div class="card"><div class="section-title">📦 按商品/SKU 分析</div><div id="skuTable"></div></div>
+  </div>
+
+  <!-- 费用效率 -->
+  <div class="card">
+    <div class="section-title">💰 费用效率分析</div>
+    <div id="feeTable"></div>
+    <div class="fee-legend"><span><span class="fee-dot" style="background:#14b8a6"></span> 平台费</span><span><span class="fee-dot" style="background:#f97316"></span> 物流费</span></div>
+  </div>
+
+  <!-- 平台费用结构对比 -->
+  <div class="card">
+    <div class="section-title">🏦 平台费用结构对比</div>
+    <div class="tables-row">
+      <div>
+        <table class="fee-compare-table">
+          <thead><tr><th>费用项</th><th>Amazon</th><th>Shopee</th><th>Shopify</th><th>TikTok</th></tr></thead>
+          <tbody id="feeCompareBody"></tbody>
+        </table>
+        <div class="fee-note" id="feeNote"></div>
+      </div>
+      <div><canvas class="fee-compare-chart" id="feeCompareChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- SKU 跨境成本管理 -->
+  <div class="card">
+    <div class="section-title">📦 SKU 跨境成本管理（人民币）</div>
+    <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">从订单自动提取SKU，补充跨境成本后可核算利润。采购/头程/杂费均为人民币。</p>
+    <div id="cbSkuCostTable"></div>
+    <button class="btn-sm btn-rate" id="btnAddCbSku" style="margin-top:8px;">+ 添加 SKU</button>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ===== CSV 数据 =====
+const CSV_DATA = `订单号,日期,平台,站点/市场,店铺,SKU,商品名称,数量,单价,币种,实付金额,退款金额,平台费用,物流费,状态
+AMZ-US-001,2026-06-01,Amazon,美国站,HomePro,SKU-CB001,Yoga Mat,3,29.99,USD,89.97,0,13.50,18.00,已成交
+AMZ-US-002,2026-06-01,Amazon,美国站,HomePro,SKU-CB002,Resistance Bands,5,14.99,USD,74.95,0,11.24,12.00,已成交
+AMZ-EU-003,2026-06-02,Amazon,德国站,HomePro,SKU-CB001,Yoga Mat,1,29.99,EUR,29.99,0,4.50,6.50,已成交
+AMZ-US-004,2026-06-02,Amazon,美国站,TechGear,SKU-CB003,Wireless Charger,2,19.99,USD,39.98,0,6.00,8.00,已成交
+AMZ-JP-005,2026-06-03,Amazon,日本站,HomePro,SKU-CB004,Storage Box Set,4,1200,JPY,4800,0,720,0,已成交
+AMZ-US-006,2026-06-03,Amazon,美国站,HomePro,SKU-CB001,Yoga Mat,1,29.99,USD,0,29.99,0,0,已退款
+AMZ-US-007,2026-06-04,Amazon,美国站,TechGear,SKU-CB005,LED Desk Lamp,2,24.99,USD,49.98,0,7.50,10.00,已成交
+AMZ-EU-008,2026-06-05,Amazon,英国站,HomePro,SKU-CB002,Resistance Bands,3,12.99,GBP,38.97,0,5.85,9.00,已成交
+AMZ-US-009,2026-06-05,Amazon,美国站,TechGear,SKU-CB003,Wireless Charger,1,19.99,USD,19.99,0,3.00,4.00,已成交
+AMZ-US-010,2026-06-06,Amazon,美国站,HomePro,SKU-CB006,Meditation Cushion,2,39.99,USD,79.98,0,12.00,16.00,已成交
+SHP-SG-001,2026-06-01,Shopee,新加坡站,BeautyHub,SKU-CB007,Face Serum,2,25.90,SGD,51.80,0,5.18,4.00,已成交
+SHP-MY-002,2026-06-01,Shopee,马来西亚站,BeautyHub,SKU-CB007,Face Serum,3,89.90,MYR,269.70,0,26.97,8.00,已成交
+SHP-TH-003,2026-06-02,Shopee,泰国站,BeautyHub,SKU-CB008,Sheet Mask Pack,5,150,THB,750,0,75.00,15.00,已成交
+SHP-SG-004,2026-06-03,Shopee,新加坡站,BeautyHub,SKU-CB009,Sunscreen SPF50,1,19.90,SGD,19.90,0,1.99,3.00,已成交
+SHP-PH-005,2026-06-03,Shopee,菲律宾站,FashionGo,SKU-CB010,Cotton Dress,2,599,PHP,1198,0,119.80,50.00,已成交
+SHP-MY-006,2026-06-04,Shopee,马来西亚站,BeautyHub,SKU-CB008,Sheet Mask Pack,3,35.90,MYR,107.70,35.90,0,0,已退款
+SHP-SG-007,2026-06-05,Shopee,新加坡站,FashionGo,SKU-CB011,Silk Scarf,1,35.90,SGD,35.90,0,3.59,3.00,已成交
+SHP-TH-008,2026-06-06,Shopee,泰国站,BeautyHub,SKU-CB007,Face Serum,1,890,THB,890,0,89.00,5.00,已成交
+SHF-001,2026-06-01,Shopify,美国市场,OwnBrand Store,SKU-CB012,Handmade Candle,2,34.99,USD,69.98,0,2.03,12.00,已成交
+SHF-002,2026-06-02,Shopify,欧洲市场,OwnBrand Store,SKU-CB013,Artisan Soap Set,4,24.99,EUR,99.96,0,2.90,18.00,已成交
+SHF-003,2026-06-03,Shopify,美国市场,OwnBrand Store,SKU-CB012,Handmade Candle,1,34.99,USD,0,34.99,0,0,已退款
+SHF-004,2026-06-04,Shopify,英国市场,OwnBrand Store,SKU-CB014,Wool Blanket,1,79.99,GBP,79.99,0,2.32,15.00,已成交
+SHF-005,2026-06-05,Shopify,美国市场,OwnBrand Store,SKU-CB015,Leather Journal,3,45.00,USD,135.00,0,3.92,18.00,已成交
+SHF-006,2026-06-06,Shopify,欧洲市场,OwnBrand Store,SKU-CB013,Artisan Soap Set,2,24.99,EUR,49.98,0,1.45,9.00,已成交
+TK-US-001,2026-06-01,TikTok Shop,美国站,ViralFinds,SKU-CB016,Fidget Toy Set,10,9.99,USD,99.90,0,19.98,15.00,已成交
+TK-UK-002,2026-06-02,TikTok Shop,英国站,ViralFinds,SKU-CB017,Phone Grip Stand,5,7.99,GBP,39.95,0,7.99,8.00,已成交
+TK-US-003,2026-06-03,TikTok Shop,美国站,ViralFinds,SKU-CB018,Mini Projector,1,49.99,USD,49.99,49.99,0,0,已退款
+TK-ID-004,2026-06-04,TikTok Shop,印尼站,ViralFinds,SKU-CB019,Bamboo Utensils,8,45000,IDR,360000,0,72000,25000,已成交
+TK-US-005,2026-06-05,TikTok Shop,美国站,ViralFinds,SKU-CB016,Fidget Toy Set,5,9.99,USD,49.95,0,9.99,8.00,已成交
+TK-UK-006,2026-06-06,TikTok Shop,英国站,ViralFinds,SKU-CB020,LED Strip Light,3,14.99,GBP,44.97,0,8.99,6.00,已成交`;
+
+// ===== 汇率（1 USD = ? 各币种） =====
+const DEFAULT_RATES = { USD:1, CNY:7.25, EUR:0.92, GBP:0.78, JPY:150, SGD:1.34, MYR:4.68, THB:36.2, PHP:55.8, IDR:16200 };
+const RATE_KEY = 'cb_rates';
+const RATE_TIME_KEY = 'cb_rates_time';
+const CURRENCY_LABELS = { USD:'🇺🇸 美元', CNY:'🇨🇳 人民币', EUR:'🇪🇺 欧元', GBP:'🇬🇧 英镑', JPY:'🇯🇵 日元', SGD:'🇸🇬 新加坡元', MYR:'🇲🇾 令吉', THB:'🇹🇭 泰铢', PHP:'🇵🇭 比索', IDR:'🇮🇩 印尼盾' };
+
+function loadRates(){
+  try{ const s=localStorage.getItem(RATE_KEY); if(s) return JSON.parse(s); }catch(e){}
+  return {...DEFAULT_RATES};
+}
+function saveRates(r){ localStorage.setItem(RATE_KEY, JSON.stringify(r)); }
+let rates = loadRates();
+
+// ===== 实时汇率 API（离线时自动降级） =====
+const API_URL = 'https://open.er-api.com/v6/latest/USD';
+const CURRENCY_MAP = { CNY:'CNY', EUR:'EUR', GBP:'GBP', JPY:'JPY', SGD:'SGD', MYR:'MYR', THB:'THB', PHP:'PHP', IDR:'IDR' };
+
+async function fetchLiveRates(){
+  const statusEl = document.getElementById('rateStatus');
+  try {
+    statusEl.textContent = '⏳ 正在获取实时汇率...';
+    const resp = await fetch(API_URL);
+    if (!resp.ok) throw new Error('API 返回错误');
+    const data = await resp.json();
+    if (!data.rates) throw new Error('数据格式异常');
+
+    // 映射 API 返回的汇率（API 返回 1 USD = ? 各币种）
+    const live = { USD: 1 };
+    Object.entries(CURRENCY_MAP).forEach(([ourKey, apiKey]) => {
+      if (data.rates[apiKey]) live[ourKey] = data.rates[apiKey];
+    });
+
+    // 保存到 localStorage（带时间戳）
+    rates = live;
+    saveRates(live);
+    const now = new Date().toLocaleString('zh-CN');
+    localStorage.setItem(RATE_TIME_KEY, now);
+    statusEl.textContent = '✅ 汇率已更新（' + now + '）';
+    statusEl.style.color = '#16a34a';
+    render();
+    if (document.getElementById('ratePanel').classList.contains('show')) renderRatePanel();
+  } catch (e) {
+    // API 失败 → 用缓存或内置默认值
+    const cached = localStorage.getItem(RATE_KEY);
+    const cacheTime = localStorage.getItem(RATE_TIME_KEY);
+    if (cached) {
+      rates = JSON.parse(cached);
+      statusEl.textContent = '⚠️ 离线模式，使用缓存汇率（' + (cacheTime||'未知时间') + '）';
+    } else {
+      statusEl.textContent = '⚠️ 离线模式，使用内置参考汇率（2026-06 估算）';
+    }
+    statusEl.style.color = '#d97706';
+    render();
+  }
+}
+
+// 页面加载时自动获取
+window.addEventListener('DOMContentLoaded', () => { fetchLiveRates(); });
+
+// 转换函数
+function toUSD(amount, currency){ const r=rates[currency]||1; return amount/r; }
+function fromUSD(usd, targetCurrency){ const r=rates[targetCurrency]||1; return usd*r; }
+function fmt(amount, currency){
+  if(currency==='USD') return '$'+amount.toFixed(2);
+  if(currency==='EUR') return '€'+amount.toFixed(2);
+  if(currency==='CNY') return '¥'+amount.toFixed(2);
+  return amount.toFixed(2)+' '+currency;
+}
+function fmtCompact(amount, currency){
+  if(currency==='USD') return '$'+amount.toFixed(2);
+  if(currency==='EUR') return '€'+amount.toFixed(2);
+  return '¥'+amount.toFixed(2);
+}
+
+// ===== 解析 =====
+function parseCSV(csv){
+  const lines=csv.trim().split('\n'); const h=lines[0].split(',');
+  return lines.slice(1).filter(l=>l.trim()).map(line=>{
+    const c=line.split(','); const o={};
+    h.forEach((k,i)=>{ const v=c[i]; o[k]=(['数量','单价','实付金额','退款金额','平台费用','物流费'].includes(k))?(parseFloat(v)||0):v; });
+    return o;
+  });
+}
+const allOrders = parseCSV(CSV_DATA);
+
+// ===== DOM =====
+const dispEl = document.getElementById('displayCurrency');
+const fpEl = document.getElementById('filterPlatform');
+const fsEl = document.getElementById('filterSite');
+
+// 填充筛选下拉
+function populateFilters(){
+  const pfs = [...new Set(allOrders.map(o=>o.平台))].sort();
+  const sites = [...new Set(allOrders.map(o=>o['站点/市场']))].sort();
+  if(fpEl.options.length<=1){ pfs.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;fpEl.appendChild(o);}); }
+  if(fsEl.options.length<=1){ sites.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;fsEl.appendChild(o);}); }
+}
+
+function getFiltered(){
+  const pf=fpEl.value, st=fsEl.value;
+  return allOrders.filter(o=>(pf==='全部'||o.平台===pf)&&(st==='全部'||o['站点/市场']===st));
+}
+
+// ===== 渲染汇率面板 =====
+function renderRatePanel(){
+  document.getElementById('rateGrid').innerHTML = Object.keys(DEFAULT_RATES).map(cur=>`
+    <div class="rate-item">
+      <label>${CURRENCY_LABELS[cur]||cur}</label>
+      <span class="rate-eq">1 USD =</span>
+      <input type="number" value="${rates[cur]}" step="any" data-currency="${cur}" onchange="updateRate(this)">
+      <span style="font-size:11px;color:#9ca3af">${cur}</span>
+    </div>
+  `).join('');
+}
+function updateRate(input){
+  const cur=input.dataset.currency; const v=parseFloat(input.value);
+  if(isNaN(v)||v<=0) return;
+  rates[cur]=v; saveRates(rates); render();
+}
+document.getElementById('btnToggleRate').addEventListener('click',()=>{
+  const p=document.getElementById('ratePanel');
+  p.classList.toggle('show');
+  if(p.classList.contains('show')) renderRatePanel();
+});
+
+// ===== 主渲染 =====
+function render(){
+  const disp = dispEl.value;
+  const orders = getFiltered();
+  populateFilters();
+
+  let usdGMV=0, usdIncome=0, usdRefund=0, refundCount=0;
+  const pfMap={}, siteMap={}, curMap={}, storeMap={}, skuMap={};
+
+  orders.forEach(o=>{
+    const gmv=o.数量*o.单价, paid=o.实付金额, refund=o.退款金额, fee=o.平台费用, ship=o.物流费;
+    const uGMV=toUSD(gmv,o.币种), uPaid=toUSD(paid,o.币种), uRefund=toUSD(refund,o.币种), uFee=toUSD(fee,o.币种), uShip=toUSD(ship,o.币种);
+    usdGMV+=uGMV; usdIncome+=uPaid; usdRefund+=uRefund;
+    if(refund>0) refundCount++;
+
+    const key=(m,k)=>{ if(!m[k]) m[k]={orders:0,gmv:0,income:0,refund:0,fee:0,ship:0}; m[k].orders++; m[k].gmv+=uGMV; m[k].income+=uPaid; m[k].refund+=uRefund; m[k].fee+=uFee; m[k].ship+=uShip; };
+    key(pfMap,o.平台); key(siteMap,o['站点/市场']); key(curMap,o.币种); key(storeMap,o.店铺); key(skuMap,o.SKU+':'+o.商品名称);
+  });
+
+  const dGMV=fromUSD(usdGMV,disp), dIncome=fromUSD(usdIncome,disp), dRefund=fromUSD(usdRefund,disp);
+  const refundRate=usdGMV>0?(usdRefund/usdGMV*100):0;
+
+  document.getElementById('sumGMV').textContent=fmtCompact(dGMV,disp);
+  document.getElementById('sumIncome').textContent=fmtCompact(dIncome-dRefund,disp);
+  document.getElementById('sumRefund').textContent=fmtCompact(dRefund,disp);
+  document.getElementById('sumRefundRate').textContent=refundRate.toFixed(1)+'%';
+  document.getElementById('subGMV').textContent='≈'+fmtCompact(fromUSD(usdGMV,'USD'),'USD');
+  document.getElementById('subRefund').textContent=refundCount+' 笔退款';
+
+  // 利润汇总 + 成本条
+  const allProfits = calcProfit(orders);
+  updateProfitSummary(allProfits);
+
+  // 平台表
+  renderTable('platformTable', ['平台','订单数','GMV','收入','退款','净收入'], pfMap, disp,
+    (k,d)=>[k,d.orders,d.gmv,d.income,d.refund,d.income-d.refund]);
+
+  // 站点表
+  renderTable('siteTable', ['站点','订单数','GMV','收入','退款','净收入'], siteMap, disp,
+    (k,d)=>[k,d.orders,d.gmv,d.income,d.refund,d.income-d.refund]);
+
+  // 币种表
+  const curEntries = Object.entries(curMap).sort((a,b)=>b[1].gmv-a[1].gmv);
+  document.getElementById('currencyTable').innerHTML = curEntries.length===0
+    ?'<div style="text-align:center;color:#9ca3af;padding:16px;">暂无数据</div>'
+    :`<table><thead><tr><th>币种</th><th class="text-center">订单</th><th class="text-right">原始GMV</th><th class="text-right">折合${disp}</th><th class="text-right">平均客单价</th><th class="text-right">退款率</th></tr></thead>
+      <tbody>${curEntries.map(([cur,d])=>{
+        const origGMV = d.gmv * (rates[cur]||1); // GMV in original currency
+        const avgPrice = d.orders>0 ? d.gmv/d.orders : 0;
+        const rRate = d.gmv>0 ? (d.refund/d.gmv*100) : 0;
+        return `<tr><td><strong>${cur}</strong> ${CURRENCY_LABELS[cur]||''}</td>
+          <td class="text-center">${d.orders}</td><td class="text-right money-neutral">${fmtCompact(origGMV,cur)}</td>
+          <td class="text-right money-good">${fmtCompact(fromUSD(d.gmv,disp),disp)}</td>
+          <td class="text-right">${fmtCompact(fromUSD(avgPrice,disp),disp)}</td>
+          <td class="text-right ${rRate>20?'tag-bad':rRate>0?'tag-warn':'tag-good'}">${rRate.toFixed(1)}%</td></tr>`;
+      }).join('')}</tbody></table>`;
+
+  // 店铺表
+  renderTable('storeTable', ['店铺','订单','GMV','收入','退款','净收入'], storeMap, disp,
+    (k,d)=>[k,d.orders,d.gmv,d.income,d.refund,d.income-d.refund]);
+
+  // SKU表
+  const skuEntries = Object.entries(skuMap).sort((a,b)=>b[1].gmv-a[1].gmv);
+  document.getElementById('skuTable').innerHTML = skuEntries.length===0
+    ?'<div style="text-align:center;color:#9ca3af;padding:16px;">暂无数据</div>'
+    :`<table><thead><tr><th>SKU</th><th>商品</th><th class="text-center">销量</th><th class="text-right">GMV</th><th class="text-right">退款率</th></tr></thead>
+      <tbody>${skuEntries.map(([key,d])=>{
+        const [sku,name]=key.split(':');
+        const rRate=d.gmv>0?(d.refund/d.gmv*100):0;
+        return `<tr><td><strong>${sku}</strong></td><td>${name}</td>
+          <td class="text-center">${d.orders}</td><td class="text-right money-good">${fmtCompact(fromUSD(d.gmv,disp),disp)}</td>
+          <td class="text-right ${rRate>30?'tag-bad':rRate>0?'tag-warn':'tag-good'}">${rRate.toFixed(1)}%</td></tr>`;
+      }).join('')}</tbody></table>`;
+
+  // 费用效率表
+  const feeEntries = Object.entries(pfMap).sort((a,b)=>b[1].income-a[1].income);
+  const maxFeeRate = Math.max(0.01, ...feeEntries.map(([,d])=>(d.income>0?(d.fee+d.ship)/d.income:0)));
+  document.getElementById('feeTable').innerHTML = feeEntries.length===0
+    ?'<div style="text-align:center;color:#9ca3af;padding:16px;">暂无数据</div>'
+    :`<table><thead><tr><th>平台</th><th class="text-right">收入</th><th class="text-right">平台费</th><th class="text-right">物流费</th><th class="text-right">总费用率</th><th>费用占比</th></tr></thead>
+      <tbody>${feeEntries.map(([pf,d])=>{
+        const totalFee=d.fee+d.ship;
+        const feeRate=d.income>0?(totalFee/d.income*100):0;
+        const pfPct=d.income>0?(d.fee/d.income*100):0, shipPct=d.income>0?(d.ship/d.income*100):0;
+        const barScale = maxFeeRate>0 ? (feeRate/100)/maxFeeRate : 0;
+        return `<tr>
+          <td><strong>${pf}</strong></td>
+          <td class="text-right money-good">${fmtCompact(fromUSD(d.income,disp),disp)}</td>
+          <td class="text-right">${fmtCompact(fromUSD(d.fee,disp),disp)}</td>
+          <td class="text-right">${fmtCompact(fromUSD(d.ship,disp),disp)}</td>
+          <td class="text-right ${feeRate>30?'tag-bad':feeRate>20?'tag-warn':'tag-good'}">${feeRate.toFixed(1)}%</td>
+          <td>
+            <div class="fee-bar-wrap" style="width:${Math.max(40,barScale*120)}px">
+              <div class="fee-bar-pf" style="width:${d.income>0?pfPct/feeRate*100:0}%"></div>
+              <div class="fee-bar-ship" style="width:${d.income>0?shipPct/feeRate*100:0}%"></div>
+            </div>
+          </td></tr>`;
+      }).join('')}</tbody></table>`;
+  renderFeeCompare();
+  renderCbSkuCostTable();
+  renderProfitTable();
+}
+
+function renderTable(id, headers, map, disp, rowFn){
+  const entries=Object.entries(map).sort((a,b)=>b[1].income-a[1].income);
+  document.getElementById(id).innerHTML = entries.length===0
+    ?'<div style="text-align:center;color:#9ca3af;padding:16px;">暂无数据</div>'
+    :`<table><thead><tr>${headers.map(h=>`<th class="${h.includes('订单')||h==='#'?'text-center':(h.includes('GMV')||h.includes('收入')||h.includes('退款')||h.includes('净')?'text-right':'')}">${h}</th>`).join('')}</tr></thead>
+      <tbody>${entries.map(([k,d])=>{
+        const row=rowFn(k,d);
+        return `<tr>${row.map((v,i)=>{
+          if(typeof v==='number'){
+            const isMoney=headers[i]&&(headers[i].includes('GMV')||headers[i].includes('收入')||headers[i].includes('退款')||headers[i].includes('净'));
+            if(isMoney){
+              const cls=v<0?'money-bad':(headers[i].includes('净')?'money-good':'money-neutral');
+              return `<td class="text-right ${cls}">${fmtCompact(fromUSD(v,disp),disp)}</td>`;
+            }
+            return `<td class="text-center">${v}</td>`;
+          }
+          return `<td>${v}</td>`;
+        }).join('')}</tr>`;
+      }).join('')}</tbody></table>`;
+}
+
+// ===== 平台费用结构对比 =====
+function renderFeeCompare(){
+  const orders = getFiltered();
+  const disp = dispEl.value;
+  const pfMap = {};
+  orders.forEach(o => {
+    if(!pfMap[o.平台]) pfMap[o.平台] = { orders:0, income:0, fee:0, ship:0 };
+    pfMap[o.平台].orders++;
+    pfMap[o.平台].income += toUSD(o.实付金额, o.币种);
+    pfMap[o.平台].fee += toUSD(o.平台费用, o.币种);
+    pfMap[o.平台].ship += toUSD(o.物流费, o.币种);
+  });
+
+  // 平台固定成本估算（月费按30天均摊到该平台的订单）
+  const PLATFORM_COSTS = {
+    'Amazon': [
+      { name:'平台扣点（≈15%）', calc: d => d.income * 0.15, type:'pct' },
+      { name:'FBA 仓储配送', calc: d => d.ship, type:'actual' },
+      { name:'广告费（约 10%）', calc: d => d.income * 0.10, type:'pct' },
+      { name:'月租 $39.99/月', calc: () => 39.99, type:'fixed' },
+    ],
+    'Shopee': [
+      { name:'站点扣点（2-5%）', calc: d => d.income * 0.04, type:'pct' },
+      { name:'免运活动费', calc: d => d.ship * 0.3, type:'pct' },
+      { name:'物流补贴差额', calc: d => d.ship * 0.7, type:'actual' },
+    ],
+    'Shopify': [
+      { name:'支付网关 Stripe 2.9%+$0.30', calc: d => d.income * 0.029 + d.orders * 0.30, type:'pct' },
+      { name:'月费 $29/月', calc: () => 29, type:'fixed' },
+      { name:'物流（自配送）', calc: d => d.ship, type:'actual' },
+    ],
+    'TikTok Shop': [
+      { name:'达人佣金（≈20%）', calc: d => d.income * 0.20, type:'pct' },
+      { name:'平台服务费（≈5%）', calc: d => d.income * 0.05, type:'pct' },
+      { name:'广告费（千川）', calc: d => d.fee * 0.4, type:'pct' },
+      { name:'物流', calc: d => d.ship, type:'actual' },
+    ],
+  };
+
+  const platforms = ['Amazon','Shopee','Shopify','TikTok Shop'];
+  const COLORS = ['#3b82f6','#f97316','#8b5cf6','#ec4899','#14b8a6','#e11d48','#84cc16','#f59e0b'];
+
+  // 表格
+  const feeItems = [
+    { label:'实际平台费', key:'fee', type:'actual' },
+    { label:'实际物流费', key:'ship', type:'actual' },
+    { label:'估算额外固定成本', key:'extra', type:'est' },
+    { label:'估算总费用率', key:'totalRate', type:'rate' },
+  ];
+
+  document.getElementById('feeCompareBody').innerHTML = feeItems.map(item => {
+    return `<tr>
+      <td><strong>${item.label}</strong></td>
+      ${platforms.map(pf => {
+        const d = pfMap[pf] || { orders:0, income:1, fee:0, ship:0 };
+        const costs = PLATFORM_COSTS[pf] || [];
+        let extraCost = 0;
+        costs.forEach(c => { if(c.type === 'fixed' || c.type === 'pct') extraCost += c.calc(d) - (c.type==='actual'?0:(c.calc===d.ship?0:0)); });
+        // 重新计算: 所有非 actual 的费用加起来
+        let allNonActual = 0;
+        costs.forEach(c => {
+          if(c.type === 'fixed') allNonActual += c.calc(d);
+          else if(c.type === 'pct') allNonActual += c.calc(d);
+        });
+        // 估算总费用 = 全部费用项之和
+        let estimatedTotal = 0;
+        costs.forEach(c => { estimatedTotal += c.calc(d); });
+
+        if(item.key === 'fee') return `<td class="text-right">${fmtCompact(fromUSD(d.fee,disp),disp)}</td>`;
+        if(item.key === 'ship') return `<td class="text-right">${fmtCompact(fromUSD(d.ship,disp),disp)}</td>`;
+        if(item.key === 'extra') {
+          const extra = estimatedTotal - d.fee - d.ship;
+          return `<td class="text-right" style="color:#d97706">≈${fmtCompact(fromUSD(Math.max(0,extra),disp),disp)}</td>`;
+        }
+        if(item.key === 'totalRate') {
+          const rate = d.income > 0 ? (estimatedTotal / d.income * 100) : 0;
+          return `<td class="text-right ${rate>40?'money-bad':rate>25?'tag-warn':'money-good'}">${rate.toFixed(1)}%</td>`;
+        }
+        return '<td>-</td>';
+      }).join('')}
+    </tr>`;
+  }).join('');
+
+  // 各平台费用明细说明
+  document.getElementById('feeNote').innerHTML = platforms.map(pf => {
+    const costs = PLATFORM_COSTS[pf] || [];
+    return `<b>${pf}</b>：${costs.map(c=>c.name).join(' + ')}`;
+  }).join('<br>');
+
+  // 柱状图
+  const canvas = document.getElementById('feeCompareChart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const W = rect.width || 350, H = 280;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const pad = { top: 20, right: 20, bottom: 50, left: 55 };
+  const chartW = W - pad.left - pad.right, chartH = H - pad.top - pad.bottom;
+
+  // 数据：每个平台 [平台费%, 物流费%, 额外成本%]
+  const barData = platforms.map(pf => {
+    const d = pfMap[pf] || { income: 1, fee: 0, ship: 0 };
+    const costs = PLATFORM_COSTS[pf] || [];
+    let estimated = 0;
+    costs.forEach(c => { estimated += c.calc(d); });
+    const feePct = d.income > 0 ? (d.fee / d.income * 100) : 0;
+    const shipPct = d.income > 0 ? (d.ship / d.income * 100) : 0;
+    const extraPct = d.income > 0 ? ((estimated - d.fee - d.ship) / d.income * 100) : 0;
+    return { pf, feePct, shipPct, extraPct: Math.max(0, extraPct) };
+  });
+
+  const maxPct = Math.max(5, ...barData.map(d => d.feePct + d.shipPct + d.extraPct));
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, W, H);
+
+  // Y轴
+  ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1;
+  ctx.fillStyle = '#9ca3af'; ctx.font = '10px -apple-system, sans-serif'; ctx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + (chartH / 4) * i;
+    const val = maxPct - (maxPct / 4) * i;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+    ctx.fillText(val.toFixed(0) + '%', pad.left - 6, y + 4);
+  }
+
+  // 分组柱
+  const groupW = chartW / platforms.length;
+  const barW = Math.min(groupW * 0.22, 20);
+  const barPad = 3;
+
+  barData.forEach((d, i) => {
+    const gx = pad.left + groupW * i + groupW / 2;
+    const zeroY = pad.top + chartH;
+    const toH = v => (v / maxPct) * chartH;
+
+    // 平台费（青色）
+    const h1 = toH(d.feePct);
+    ctx.fillStyle = '#14b8a6';
+    ctx.fillRect(gx - barW - barPad, zeroY - h1, barW, h1);
+
+    // 物流费（橙色）
+    const h2 = toH(d.shipPct);
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(gx, zeroY - h2, barW, h2);
+
+    // 额外成本（紫色虚线）
+    const h3 = toH(d.extraPct);
+    if (h3 > 0.5) {
+      ctx.fillStyle = 'rgba(139,92,246,0.5)';
+      ctx.fillRect(gx + barW + barPad, zeroY - h3, barW, h3);
+    }
+
+    // 总费用率标签
+    const total = d.feePct + d.shipPct + d.extraPct;
+    ctx.fillStyle = '#374151';
+    ctx.font = 'bold 10px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(total.toFixed(0) + '%', gx, zeroY - toH(total) - 6);
+  });
+
+  // X轴
+  ctx.fillStyle = '#6b7280'; ctx.font = '11px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  barData.forEach((d, i) => {
+    const gx = pad.left + groupW * i + groupW / 2;
+    ctx.fillText(d.pf, gx, H - pad.bottom + 16);
+  });
+
+  // 图例
+  const lx = W - pad.right - 120, ly = pad.top;
+  [{c:'#14b8a6',t:'平台费'},{c:'#f97316',t:'物流费'},{c:'rgba(139,92,246,0.5)',t:'额外估算'}].forEach((leg, j) => {
+    ctx.fillStyle = leg.c; ctx.fillRect(lx, ly + j * 16, 12, 12);
+    ctx.fillStyle = '#6b7280'; ctx.font = '10px -apple-system, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(leg.t, lx + 16, ly + j * 16 + 10);
+  });
+}
+
+// ===== SKU 跨境成本管理 =====
+const CB_COST_KEY = 'cb_sku_costs';
+const DEFAULT_CB_COSTS = {"SKU-CB001":{"purchase":28,"firstMile":15,"misc":3},"SKU-CB002":{"purchase":6,"firstMile":5,"misc":2},"SKU-CB003":{"purchase":35,"firstMile":5,"misc":3},"SKU-CB004":{"purchase":25,"firstMile":12,"misc":5},"SKU-CB005":{"purchase":30,"firstMile":8,"misc":3},"SKU-CB006":{"purchase":38,"firstMile":18,"misc":4},"SKU-CB007":{"purchase":12,"firstMile":3,"misc":2},"SKU-CB008":{"purchase":3,"firstMile":2,"misc":1},"SKU-CB009":{"purchase":10,"firstMile":3,"misc":2},"SKU-CB010":{"purchase":22,"firstMile":6,"misc":3},"SKU-CB011":{"purchase":30,"firstMile":4,"misc":3},"SKU-CB012":{"purchase":18,"firstMile":6,"misc":4},"SKU-CB013":{"purchase":15,"firstMile":5,"misc":3},"SKU-CB014":{"purchase":110,"firstMile":20,"misc":5},"SKU-CB015":{"purchase":28,"firstMile":5,"misc":4},"SKU-CB016":{"purchase":3,"firstMile":3,"misc":1},"SKU-CB017":{"purchase":4,"firstMile":3,"misc":1},"SKU-CB018":{"purchase":160,"firstMile":10,"misc":5},"SKU-CB019":{"purchase":6,"firstMile":2,"misc":1},"SKU-CB020":{"purchase":12,"firstMile":4,"misc":2}};
+
+function loadCbCosts(){
+  try{ const s=localStorage.getItem(CB_COST_KEY); if(s) return JSON.parse(s); }catch(e){}
+  localStorage.setItem(CB_COST_KEY, JSON.stringify(DEFAULT_CB_COSTS));
+  return JSON.parse(JSON.stringify(DEFAULT_CB_COSTS));
+}
+function saveCbCosts(c){ localStorage.setItem(CB_COST_KEY, JSON.stringify(c)); }
+let cbCosts = loadCbCosts();
+
+function renderCbSkuCostTable(){
+  const skus = [...new Set(allOrders.map(o=>o.SKU+':'+o.商品名称))].sort();
+  const container = document.getElementById('cbSkuCostTable');
+  if(skus.length===0){ container.innerHTML='<div style="text-align:center;color:#9ca3af;padding:16px;">暂无 SKU</div>'; return; }
+  skus.forEach(k => {
+    const [sku]=k.split(':');
+    if(!cbCosts[sku]) cbCosts[sku]={purchase:0,firstMile:0,misc:0};
+  });
+  container.innerHTML = `<table class="fee-compare-table"><thead><tr>
+    <th>SKU</th><th>商品</th><th class="text-right">采购成本(¥)</th><th class="text-right">头程物流(¥/件)</th><th class="text-right">杂费(¥/件)</th><th></th></tr></thead>
+    <tbody>${skus.map(k=>{
+      const [sku,name]=k.split(':');
+      const c=cbCosts[sku]||{purchase:0,firstMile:0,misc:0};
+      return `<tr>
+        <td><strong>${sku}</strong></td><td>${name}</td>
+        <td class="text-right"><input type="number" value="${c.purchase}" step="0.01" min="0" data-sku="${sku}" data-field="purchase" onchange="updateCbCost(this)" style="width:70px;text-align:right;padding:3px 6px;border:1px solid #d1fae5;border-radius:5px;font-size:12px"></td>
+        <td class="text-right"><input type="number" value="${c.firstMile}" step="0.01" min="0" data-sku="${sku}" data-field="firstMile" onchange="updateCbCost(this)" style="width:70px;text-align:right;padding:3px 6px;border:1px solid #d1fae5;border-radius:5px;font-size:12px"></td>
+        <td class="text-right"><input type="number" value="${c.misc}" step="0.01" min="0" data-sku="${sku}" data-field="misc" onchange="updateCbCost(this)" style="width:70px;text-align:right;padding:3px 6px;border:1px solid #d1fae5;border-radius:5px;font-size:12px"></td>
+        <td><button class="btn-sm btn-del" onclick="deleteCbSku('${sku}')" style="background:#ffe4e6;color:#be123c;">🗑</button></td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+function updateCbCost(input){
+  const sku=input.dataset.sku, field=input.dataset.field, val=parseFloat(input.value)||0;
+  if(!cbCosts[sku]) cbCosts[sku]={purchase:0,firstMile:0,misc:0};
+  cbCosts[sku][field]=val; saveCbCosts(cbCosts); renderProfitTable();
+}
+
+function deleteCbSku(sku){
+  if(!confirm('确定删除 '+sku+' 的成本数据？')) return;
+  delete cbCosts[sku]; saveCbCosts(cbCosts); renderCbSkuCostTable(); renderProfitTable();
+}
+
+document.getElementById('btnAddCbSku').addEventListener('click',()=>{
+  const sku=prompt('SKU 编号（如 SKU-CB021）：'); if(!sku||!sku.trim()) return;
+  cbCosts[sku.trim()]={purchase:0,firstMile:0,misc:0};
+  saveCbCosts(cbCosts); renderCbSkuCostTable(); renderProfitTable();
+});
+
+// ===== 跨境利润核算 =====
+let profitTab = 'platform';
+
+document.querySelectorAll('.profit-tab').forEach(tab => {
+  tab.addEventListener('click', function(){
+    document.querySelectorAll('.profit-tab').forEach(t=>t.classList.remove('active'));
+    this.classList.add('active');
+    profitTab = this.dataset.tab;
+    renderProfitTable();
+  });
+});
+
+function calcProfit(orders){
+  const results = [];
+  orders.forEach(o => {
+    const cost = cbCosts[o.SKU] || { purchase:0, firstMile:0, misc:0 };
+    const incomeCNY = toUSD(o.实付金额, o.币种) * rates.CNY;
+    const refundCNY = toUSD(o.退款金额, o.币种) * rates.CNY;
+    const goodsCost = (cost.purchase + cost.firstMile + cost.misc) * o.数量;
+    const platformFee = toUSD(o.平台费用 + o.物流费, o.币种) * rates.CNY;
+    const fxLoss = incomeCNY * 0.015;
+    const profit = incomeCNY - refundCNY - goodsCost - platformFee - fxLoss;
+    const margin = incomeCNY > 0 ? (profit / incomeCNY * 100) : 0;
+    results.push({ ...o, incomeCNY, refundCNY, goodsCost, platformFee, fxLoss, profit, margin });
+  });
+  return results;
+}
+
+function renderProfitTable(){
+  const orders = getFiltered();
+  const profits = calcProfit(orders);
+  const container = document.getElementById('profitTable');
+  const disp = dispEl.value;
+
+  // 按维度汇总
+  function sumBy(key){
+    const map = {};
+    profits.forEach(p => {
+      const k = p[key] || '未知';
+      if(!map[k]) map[k] = { orders:0, income:0, refund:0, goodsCost:0, platformFee:0, fxLoss:0, profit:0 };
+      map[k].orders++;
+      map[k].income += p.incomeCNY;
+      map[k].refund += p.refundCNY;
+      map[k].goodsCost += p.goodsCost;
+      map[k].platformFee += p.platformFee;
+      map[k].fxLoss += p.fxLoss;
+      map[k].profit += p.profit;
+    });
+    return Object.entries(map).sort((a,b)=>b[1].profit-a[1].profit);
+  }
+
+  let data;
+  if(profitTab==='platform') data = sumBy('平台');
+  else if(profitTab==='site') data = sumBy('站点/市场');
+  else data = sumBy('SKU');
+
+  const tableHeaders = profitTab==='sku'
+    ? ['SKU','商品','销量','收入¥','商品成本','平台费','汇损','净利润','利润率']
+    : ['名称','订单','收入¥','商品成本','平台费','汇损','净利润','利润率'];
+
+  container.innerHTML = data.length===0
+    ?'<div style="text-align:center;color:#9ca3af;padding:24px;">暂无数据</div>'
+    :`<table><thead><tr>${tableHeaders.map(h=>`<th class="${['收入¥','商品成本','平台费','汇损','净利润','利润率','销量'].some(x=>h.includes(x))?'text-right':''}">${h}</th>`).join('')}</tr></thead>
+      <tbody>${data.map(([name,d])=>{
+        const margin=d.income>0?(d.profit/d.income*100):0;
+        const rowClass=d.profit<0?'row-loss':(margin<15?'row-warn':'');
+        const profitClass=d.profit<0?'tag-bad':(margin<15?'tag-warn':'tag-good');
+        if(profitTab==='sku'){
+          const parts=name.split(':');
+          const sku=parts[0], pname=parts.slice(1).join(':');
+          return `<tr class="${rowClass}"><td><strong>${sku}</strong></td><td>${pname}</td><td class="text-center">${d.orders}</td><td class="text-right">¥${d.income.toFixed(2)}</td><td class="text-right">¥${d.goodsCost.toFixed(2)}</td><td class="text-right">¥${d.platformFee.toFixed(2)}</td><td class="text-right">¥${d.fxLoss.toFixed(2)}</td><td class="text-right ${profitClass}">¥${d.profit.toFixed(2)}</td><td class="text-right ${profitClass}">${margin.toFixed(1)}%</td></tr>`;
+        }
+        return `<tr class="${rowClass}"><td><strong>${name}</strong></td><td class="text-center">${d.orders}</td><td class="text-right">¥${d.income.toFixed(2)}</td><td class="text-right">¥${d.goodsCost.toFixed(2)}</td><td class="text-right">¥${d.platformFee.toFixed(2)}</td><td class="text-right">¥${d.fxLoss.toFixed(2)}</td><td class="text-right ${profitClass}">¥${d.profit.toFixed(2)}</td><td class="text-right ${profitClass}">${margin.toFixed(1)}%</td></tr>`;
+      }).join('')}</tbody></table>`;
+}
+
+// 更新汇总卡片（利润+成本条）
+function updateProfitSummary(profits){
+  let totalIncome=0, totalRefund=0, goodsCost=0, pfFee=0, fxLoss=0, totalProfit=0;
+  profits.forEach(p=>{
+    totalIncome+=p.incomeCNY; totalRefund+=p.refundCNY;
+    goodsCost+=p.goodsCost; pfFee+=p.platformFee; fxLoss+=p.fxLoss; totalProfit+=p.profit;
+  });
+  const margin = totalIncome>0 ? (totalProfit/totalIncome*100) : 0;
+
+  document.getElementById('sumProfit').textContent = '¥'+totalProfit.toFixed(0);
+  document.getElementById('sumMargin').textContent = margin.toFixed(1)+'%';
+  document.getElementById('sumProfit').style.color = totalProfit<0?'#e11d48':'#5b21b6';
+  document.getElementById('sumMargin').style.color = margin<15?'#e11d48':margin<25?'#d97706':'#be185d';
+
+  // 成本结构条
+  const segs = [
+    { label:'净利润', value:Math.max(0,totalProfit), color:'#4ade80', cls:'profit' },
+    { label:'商品成本', value:goodsCost, color:'#f97316', cls:'goods' },
+    { label:'平台+物流', value:pfFee, color:'#3b82f6', cls:'platform' },
+    { label:'汇损', value:fxLoss, color:'#ec4899', cls:'fx' },
+    { label:'退款', value:totalRefund, color:'#8b5cf6', cls:'refund' },
+  ].filter(s=>s.value>0);
+  const total = segs.reduce((s,x)=>s+x.value, 0) || 1;
+
+  document.getElementById('costBar').innerHTML = segs.map(s =>
+    `<div class="cost-bar-seg" style="width:${(s.value/total*100).toFixed(1)}%;background:${s.color}" title="${s.label}: ¥${s.value.toFixed(0)}"></div>`
+  ).join('');
+  document.getElementById('costLegend').innerHTML = segs.map(s =>
+    `<span><span class="cost-dot" style="background:${s.color}"></span> ${s.label} ¥${s.value.toFixed(0)} (${(s.value/total*100).toFixed(0)}%)</span>`
+  ).join('');
+  document.getElementById('costTip').textContent = '每 ¥100 收入 → 净利 ¥' + (margin).toFixed(0);
+}
+
+// ===== 事件 =====
+dispEl.addEventListener('change', render);
+fpEl.addEventListener('change', render);
+fsEl.addEventListener('change', render);
+
+// ===== 初始 =====
+populateFilters();
+render();
+</script>
+</body>
+</html>
