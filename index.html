@@ -154,6 +154,24 @@ tr:hover td{background:#f0fdf4}
     <div class="cost-legend" id="costLegend"></div>
   </div>
 
+  <!-- 洞察建议 -->
+  <div class="card" style="margin-bottom:14px;padding:14px 22px;background:linear-gradient(135deg,#fef3c7,#fef9c3);border:1.5px solid #fcd34d;">
+    <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:180px;">
+        <div style="font-size:12px;color:#92400e;font-weight:600;margin-bottom:6px;">💡 决策洞察</div>
+        <div style="font-size:14px;font-weight:700;color:#374151;" id="insightMain"></div>
+      </div>
+      <div style="flex:1;min-width:200px;">
+        <div style="font-size:12px;color:#92400e;font-weight:600;margin-bottom:6px;">🎯 优化建议</div>
+        <div style="font-size:13px;color:#374151;line-height:1.6;" id="insightTip"></div>
+      </div>
+      <div style="flex:1;min-width:200px;">
+        <div style="font-size:12px;color:#92400e;font-weight:600;margin-bottom:6px;">⚠️ 风险提醒</div>
+        <div style="font-size:13px;color:#374151;line-height:1.6;" id="insightRisk"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- 筛选 -->
   <div class="filter-bar">
     <label>🔍 平台：</label><select id="filterPlatform"><option value="全部">全部</option></select>
@@ -840,6 +858,46 @@ function updateProfitSummary(profits){
     `<span><span class="cost-dot" style="background:${s.color}"></span> ${s.label} ¥${s.value.toFixed(0)} (${(s.value/total*100).toFixed(0)}%)</span>`
   ).join('');
   document.getElementById('costTip').textContent = '每 ¥100 收入 → 净利 ¥' + (margin).toFixed(0);
+
+  // 洞察
+  const pfProfits = {};
+  profits.forEach(p => {
+    if(!pfProfits[p.平台]) pfProfits[p.平台]={income:0,profit:0};
+    pfProfits[p.平台].income += p.incomeCNY;
+    pfProfits[p.平台].profit += p.profit;
+  });
+  const pfRank = Object.entries(pfProfits).sort((a,b)=>(b[1].profit/b[1].income)-(a[1].profit/a[1].income));
+  const bestPf = pfRank[0], worstPf = pfRank[pfRank.length-1];
+  const bestMargin = bestPf[1].income>0?(bestPf[1].profit/bestPf[1].income*100):0;
+  const worstMargin = worstPf[1].income>0?(worstPf[1].profit/worstPf[1].income*100):0;
+
+  const costItems = [
+    {name:'物流费',val:pfFee},  // pfFee here is actually platform+ship... let me recalc
+  ];
+
+  // 重新计算分项
+  let totalShip=0, totalPf=0;
+  profits.forEach(p=>{ totalShip += toUSD(p.物流费,p.币种)*rates.CNY; totalPf += toUSD(p.平台费用,p.币种)*rates.CNY; });
+
+  const costs = [
+    {name:'商品成本',val:goodsCost},{name:'物流费',val:totalShip},{name:'平台扣点',val:totalPf},
+    {name:'汇损',val:fxLoss},{name:'退款',val:totalRefund}
+  ].sort((a,b)=>b.val-a.val);
+  const biggest = costs[0];
+
+  document.getElementById('insightMain').innerHTML =
+    '🥇 <b>'+bestPf[0]+'</b> 利润率最高（'+bestMargin.toFixed(0)+'%），'+
+    '最大成本项是 <b style=\"color:#e11d48;\">'+biggest.name+'</b>（¥'+biggest.val.toFixed(0)+'）';
+
+  const nextBig = costs[1];
+  document.getElementById('insightTip').innerHTML =
+    '① 优先砍 <b>'+biggest.name+'</b>：¥'+biggest.val.toFixed(0)+'（占收入'+(biggest.val/totalIncome*100).toFixed(0)+'%）<br>'+
+    '② 其次优化 <b>'+nextBig.name+'</b>：¥'+nextBig.val.toFixed(0)+'（占收入'+(nextBig.val/totalIncome*100).toFixed(0)+'%）';
+
+  document.getElementById('insightRisk').innerHTML =
+    '⚠️ <b>'+worstPf[0]+'</b> 利润率仅 '+worstMargin.toFixed(0)+'%<br>'+
+    (totalRefund/totalIncome>0.08 ? '⚠️ 退款率偏高（'+(totalRefund/totalIncome*100).toFixed(1)+'%），检查退货原因<br>' : '')+
+    (totalShip/totalIncome>0.12 ? '⚠️ 物流占比超 12%，考虑换海运或集中发货' : '');
 }
 
 // ===== 事件 =====
