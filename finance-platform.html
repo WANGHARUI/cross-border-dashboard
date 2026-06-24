@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏦 财务一体化平台</title>
+<style>
+:root {
+  --bg: #0f172a; --card: #1e293b; --border: #334155;
+  --text: #e2e8f0; --muted: #94a3b8; --accent: #f59e0b;
+  --success: #4ade80; --danger: #f87171; --info: #60a5fa;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);min-height:100vh;color:var(--text)}
+.top-bar{background:linear-gradient(135deg,#1e3a5f 0%,#0f172a 100%);padding:14px 24px;border-bottom:2px solid var(--accent);display:flex;align-items:center;justify-content:space-between}
+.top-bar h1{font-size:20px;font-weight:700;color:#f8fafc}
+.top-bar .subtitle{font-size:12px;color:var(--muted)}
+.nav-tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);padding:0 24px;gap:0}
+.nav-tab{padding:12px 24px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border:none;background:none;border-bottom:3px solid transparent;transition:all .2s}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.sub-tabs{display:flex;gap:4px;padding:8px 24px;background:rgba(0,0,0,.2)}
+.sub-tab{padding:5px 14px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;border:1px solid var(--border);border-radius:6px;background:transparent}
+.sub-tab.active{background:var(--accent);color:#0f172a;border-color:var(--accent)}
+.container{max-width:1100px;margin:0 auto;padding:20px 24px}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.card{background:var(--card);border-radius:10px;padding:18px 22px;margin-bottom:14px;border:1px solid var(--border)}
+.card h3{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px}
+.summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.sum-box{text-align:center;padding:18px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--border)}
+.sum-box .num{font-size:26px;font-weight:700}
+.sum-box .lbl{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 6px;font-size:10px;font-weight:600;color:var(--muted);background:var(--bg);border-bottom:2px solid var(--border);text-transform:uppercase}
+td{padding:8px 6px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:hover td{background:rgba(255,255,255,.02)}
+.btn{padding:8px 18px;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-gold{background:var(--accent);color:#0f172a}.btn-gold:hover{background:#fbbf24}
+.btn-blue{background:var(--info);color:#fff}.btn-blue:hover{background:#93c5fd}
+.text-right{text-align:right}.text-center{text-align:center}
+.money-good{color:var(--success)}.money-bad{color:var(--danger)}.money-neutral{color:var(--text)}
+.placeholder{text-align:center;padding:60px 20px;color:var(--muted)}
+.placeholder .icon{font-size:60px;display:block;margin-bottom:12px}
+@media(max-width:640px){.summary-row{grid-template-columns:1fr 1fr}.nav-tab{padding:10px 14px;font-size:11px}.container{padding:12px}}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <div><h1>🏦 财务一体化平台</h1><div class="subtitle">Personal + E-Commerce Finance</div></div>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" data-tab="overview">🏠 总览</button>
+  <button class="nav-tab" data-tab="personal">👤 个人财务</button>
+  <button class="nav-tab" data-tab="domestic">🛒 国内电商</button>
+  <button class="nav-tab" data-tab="crossborder">🌍 跨境电商</button>
+</div>
+
+<!-- 总览 Tab -->
+<div class="tab-content active" id="tab-overview">
+  <div class="container">
+    <div class="summary-row">
+      <div class="sum-box"><div class="num" style="color:var(--info)" id="ovPersonal">¥0</div><div class="lbl">个人净资产</div></div>
+      <div class="sum-box"><div class="num" style="color:var(--success)" id="ovDomestic">¥0</div><div class="lbl">国内电商收入</div></div>
+      <div class="sum-box"><div class="num" style="color:var(--success)" id="ovCrossBorder">¥0</div><div class="lbl">跨境收入（¥）</div></div>
+      <div class="sum-box"><div class="num" style="color:var(--accent)" id="ovTotal">¥0</div><div class="lbl">总资产</div></div>
+    </div>
+    <div class="card"><h3>⚡ 快速入口</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-gold" onclick="switchTab('personal','expense')">📝 记一笔</button>
+        <button class="btn btn-gold" onclick="switchTab('personal','calc')">🧮 理财计算</button>
+        <button class="btn btn-blue" onclick="switchTab('domestic','dashboard')">📊 国内电商</button>
+        <button class="btn btn-blue" onclick="switchTab('domestic','reconcile')">📋 平台对账</button>
+        <button class="btn btn-gold" onclick="switchTab('crossborder','dashboard')">🌍 跨境看板</button>
+        <button class="btn btn-gold" onclick="switchTab('crossborder','vat')">🧮 VAT 计算</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 个人财务 Tab -->
+<div class="tab-content" id="tab-personal">
+  <div class="sub-tabs">
+    <button class="sub-tab active" data-sub="expense">📝 记账本</button>
+    <button class="sub-tab" data-sub="calc">🧮 理财计算器</button>
+  </div>
+  <div class="container">
+    <div id="personal-content">
+      <!-- 记账本 -->
+      <div id="sub-expense">
+        <div class="summary-row">
+          <div class="sum-box"><div class="num" style="color:var(--success)" id="jzIncome">¥0</div><div class="lbl">本月收入</div></div>
+          <div class="sum-box"><div class="num" style="color:var(--danger)" id="jzExpense">¥0</div><div class="lbl">本月支出</div></div>
+          <div class="sum-box"><div class="num" style="color:var(--info)" id="jzBalance">¥0</div><div class="lbl">本月结余</div></div>
+          <div class="sum-box"><div class="num" style="color:var(--accent)" id="jzBudget">—</div><div class="lbl">预算状态</div></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+            <input type="date" id="jzDate" style="padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+            <input type="number" id="jzAmount" placeholder="金额" step="0.01" style="width:100px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+            <select id="jzType" style="padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)"><option value="expense">💸 支出</option><option value="income">💰 收入</option></select>
+            <select id="jzCat" style="padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)"></select>
+            <input type="text" id="jzNote" placeholder="备注" maxlength="50" style="flex:1;min-width:100px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+            <button class="btn btn-gold" onclick="jzAdd()">➕ 记一笔</button>
+            <span style="font-size:12px;color:var(--muted)">预算：<input type="number" id="jzBudgetVal" placeholder="如5000" step="100" style="width:80px;padding:6px;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text)"> <button class="btn btn-blue" onclick="jzSetBudget()" style="font-size:11px;padding:4px 10px">设定</button></span>
+          </div>
+          <div id="jzList"></div>
+        </div>
+      </div>
+      <!-- 计算器 -->
+      <div id="sub-calc" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="card"><h3>📈 复利计算器</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+              <input type="number" id="cpP" placeholder="本金" value="10000" style="width:100px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+              <input type="number" id="cpR" placeholder="年利率%" value="5" step="0.1" style="width:100px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+              <input type="number" id="cpN" placeholder="年数" value="10" style="width:80px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+              <button class="btn btn-gold" onclick="calcCompound()">计算</button>
+            </div>
+            <div id="cpResult" style="font-size:18px;font-weight:700;color:var(--accent)"></div>
+          </div>
+          <div class="card"><h3>🏠 贷款月供</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+              <input type="number" id="lnAmt" placeholder="贷款(万)" value="100" style="width:100px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+              <input type="number" id="lnRate" placeholder="年利率%" value="4.9" step="0.1" style="width:100px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+              <input type="number" id="lnYr" placeholder="年限" value="30" style="width:80px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+              <button class="btn btn-gold" onclick="calcLoan()">计算</button>
+            </div>
+            <div id="lnResult" style="font-size:18px;font-weight:700;color:var(--accent)"></div>
+          </div>
+          <div class="card" style="grid-column:1/-1"><h3>📊 投资收益率</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+              <input type="number" id="roiS" placeholder="初始投入" value="10000" style="width:100px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+              <input type="number" id="roiE" placeholder="最终价值" value="15000" style="width:100px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+              <input type="number" id="roiY" placeholder="持有年数" value="3" style="width:80px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+              <button class="btn btn-gold" onclick="calcROI()">计算</button>
+            </div>
+            <div id="roiResult" style="font-size:18px;font-weight:700;color:var(--accent)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 国内电商 Tab -->
+<div class="tab-content" id="tab-domestic">
+  <div class="sub-tabs">
+    <button class="sub-tab active" data-sub="dashboard">📊 收入看板</button>
+    <button class="sub-tab" data-sub="skuprofit">📦 SKU 利润</button>
+    <button class="sub-tab" data-sub="reconcile">📋 平台对账</button>
+  </div>
+  <div class="container">
+    <div id="domestic-content">
+      <div id="sub-dashboard">
+        <div class="summary-row">
+          <div class="sum-box"><div class="num" style="color:var(--info)" id="deGMV">¥0</div><div class="lbl">总GMV</div></div>
+          <div class="sum-box"><div class="num" style="color:var(--success)" id="deIncome">¥0</div><div class="lbl">实际收入</div></div>
+          <div class="sum-box"><div class="num" style="color:var(--danger)" id="deRefund">¥0</div><div class="lbl">退款</div></div>
+          <div class="sum-box"><div class="num" style="color:var(--accent)" id="deRate">0%</div><div class="lbl">退款率</div></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+          <select id="dePlatform" style="padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)"><option value="全部">全部平台</option></select>
+          <select id="deDateFrom" style="padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)"></select>
+          <span style="color:var(--muted)">至</span>
+          <select id="deDateTo" style="padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)"></select>
+        </div>
+        <div class="summary-row" style="grid-template-columns:1fr 1fr">
+          <div class="card"><h3>按平台</h3><div id="dePfTable"></div></div>
+          <div class="card"><h3>按店铺</h3><div id="deStTable"></div></div>
+        </div>
+        <div class="card"><h3>SKU 利润</h3><div id="deSkuTable"></div></div>
+      </div>
+      <!-- SKU 成本管理 -->
+      <div id="sub-skuprofit" style="display:none">
+        <div class="card"><h3>📦 SKU 成本管理（人民币）</h3><div id="deSkuCostTable"></div></div>
+        <div class="card"><h3>📈 SKU 利润排名</h3><div id="deSkuProfitTable"></div></div>
+      </div>
+      <!-- 对账 -->
+      <div id="sub-reconcile" style="display:none">
+        <div class="card"><h3>📋 平台对账</h3>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+            <select id="recPlatform" style="padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)"><option value="">选择平台</option><option>淘宝</option><option>京东</option><option>拼多多</option><option>抖音</option></select>
+            <button class="btn btn-gold" onclick="runReconcile()">🔍 对账</button>
+            <button class="btn btn-blue" id="recExport" style="display:none" onclick="exportReport()">📥 导出</button>
+          </div>
+          <div class="summary-row" id="recSummary" style="display:none">
+            <div class="sum-box"><div class="num" style="color:var(--info)" id="recTotal">0</div><div class="lbl">总订单</div></div>
+            <div class="sum-box"><div class="num" style="color:var(--success)" id="recMatch">0</div><div class="lbl">对平</div></div>
+            <div class="sum-box"><div class="num" style="color:var(--accent)" id="recDiff">0</div><div class="lbl">差异</div></div>
+            <div class="sum-box"><div class="num" style="color:var(--danger)" id="recAmt">¥0</div><div class="lbl">差异额</div></div>
+          </div>
+          <div id="recResult"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 跨境电商 Tab -->
+<div class="tab-content" id="tab-crossborder">
+  <div class="sub-tabs">
+    <button class="sub-tab active" data-sub="dashboard">📊 收入看板</button>
+    <button class="sub-tab" data-sub="profit">💎 利润核算</button>
+    <button class="sub-tab" data-sub="vat">🧮 VAT 计算</button>
+  </div>
+  <div class="container">
+    <div id="crossborder-content">
+      <div id="sub-cb-dashboard">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+          <select id="cbDisp" style="padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)"><option>CNY</option><option>USD</option><option>EUR</option></select>
+          <select id="cbPf" style="padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)"><option value="全部">全部平台</option></select>
+          <button class="btn btn-blue" onclick="cbFetchRates()" style="font-size:11px;padding:4px 10px">🔄 更新汇率</button>
+          <span id="cbRateStatus" style="font-size:11px;color:var(--muted)"></span>
+        </div>
+        <div class="summary-row">
+          <div class="sum-box"><div class="num" style="color:var(--info)" id="cbGMV">¥0</div><div class="lbl">总GMV</div></div>
+          <div class="sum-box"><div class="num" style="color:var(--success)" id="cbInc">¥0</div><div class="lbl">实际收入</div></div>
+          <div class="sum-box"><div class="num" style="color:var(--accent)" id="cbProfit">¥0</div><div class="lbl">净利润</div></div>
+          <div class="sum-box"><div class="num" style="color:var(--danger)" id="cbRef">¥0</div><div class="lbl">退款</div></div>
+        </div>
+        <div class="summary-row" style="grid-template-columns:1fr 1fr">
+          <div class="card"><h3>按平台</h3><div id="cbPfTable"></div></div>
+          <div class="card"><h3>按站点</h3><div id="cbStTable"></div></div>
+        </div>
+        <div class="card"><h3>按币种</h3><div id="cbCurTable"></div></div>
+      </div>
+      <div id="sub-cb-profit" style="display:none">
+        <div class="card"><h3>📦 SKU 跨境成本（¥）</h3><div id="cbSkuCostTable"></div></div>
+        <div class="card"><h3>💎 利润排名</h3><div id="cbProfitTable"></div></div>
+      </div>
+      <div id="sub-cb-vat" style="display:none">
+        <div class="card"><h3>🧮 VAT 计算器</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <input type="number" id="vatPrice" placeholder="商品价值" style="width:100px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+            <select id="vatCur" style="padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)"><option>EUR</option><option>GBP</option><option>USD</option></select>
+            <input type="number" id="vatShip" placeholder="运费" style="width:80px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+            <input type="number" id="vatDuty" placeholder="关税(选填)" style="width:100px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+            <select id="vatCountry" style="padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)"><option value="19">🇩🇪 德国 19%</option><option value="20">🇬🇧 英国 20%</option><option value="20">🇫🇷 法国 20%</option><option value="22">🇮🇹 意大利 22%</option><option value="21">🇪🇸 西班牙 21%</option></select>
+            <input type="number" id="vatSell" placeholder="含税售价" style="width:100px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+            <button class="btn btn-gold" onclick="calcVAT()">计算</button>
+          </div>
+          <div id="vatResult" style="font-size:16px;font-weight:700;color:var(--accent)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 导航切换 =====
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', function(){
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    this.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    document.getElementById('tab-'+this.dataset.tab).classList.add('active');
+    if(this.dataset.tab==='overview') updateOverview();
+    if(this.dataset.tab==='personal') jzRender();
+    if(this.dataset.tab==='domestic') deRender();
+    if(this.dataset.tab==='crossborder') cbRender();
+  });
+});
+
+document.querySelectorAll('.sub-tab').forEach(tab => {
+  tab.addEventListener('click', function(){
+    const parent = this.closest('.tab-content');
+    parent.querySelectorAll('.sub-tab').forEach(t=>t.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ===== 个人财务 =====
+const JZ_KEY='jizhang_records', JZ_BUDGET='jizhang_budget';
+let jzRecords=[]; try{jzRecords=JSON.parse(localStorage.getItem(JZ_KEY)||'[]');}catch(e){}
+let jzBudget=parseFloat(localStorage.getItem(JZ_BUDGET))||0;
+const incCat=['工资','奖金','兼职','其他'], expCat=['餐饮','交通','购物','住房','娱乐','其他'];
+
+function jzUpdateCats(){const t=document.getElementById('jzType').value;const list=t==='income'?incCat:expCat;document.getElementById('jzCat').innerHTML=list.map(c=>'<option>'+c+'</option>').join('');}
+document.getElementById('jzType').addEventListener('change',jzUpdateCats);
+jzUpdateCats();
+document.getElementById('jzDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('jzBudgetVal').value=jzBudget||'';
+
+function jzSave(){localStorage.setItem(JZ_KEY,JSON.stringify(jzRecords));jzRender();updateOverview();}
+function jzAdd(){
+  const d=document.getElementById('jzDate').value,a=parseFloat(document.getElementById('jzAmount').value);
+  if(!d||!a||a<=0)return alert('请填写日期和金额');
+  jzRecords.push({id:Date.now(),date:d,amount:a,type:document.getElementById('jzType').value,category:document.getElementById('jzCat').value,note:document.getElementById('jzNote').value});
+  document.getElementById('jzAmount').value='';document.getElementById('jzNote').value='';jzSave();
+}
+function jzDel(id){if(!confirm('确定删除？'))return;jzRecords=jzRecords.filter(r=>r.id!==id);jzSave();}
+function jzSetBudget(){jzBudget=parseFloat(document.getElementById('jzBudgetVal').value)||0;localStorage.setItem(JZ_BUDGET,jzBudget);jzRender();}
+
+function jzRender(){
+  const now=new Date();const m=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  const mr=jzRecords.filter(r=>r.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  let inc=0,exp=0;mr.forEach(r=>{if(r.type==='income')inc+=r.amount;else exp+=r.amount;});
+  document.getElementById('jzIncome').textContent='¥'+inc.toFixed(2);
+  document.getElementById('jzExpense').textContent='¥'+exp.toFixed(2);
+  document.getElementById('jzBalance').textContent='¥'+(inc-exp).toFixed(2);
+  if(jzBudget>0){const pct=exp/jzBudget*100;document.getElementById('jzBudget').textContent=(pct>=100?'🚨':'⚠️')+' '+pct.toFixed(0)+'%';document.getElementById('jzBudget').style.color=pct>=100?'var(--danger)':pct>=80?'var(--accent)':'var(--muted)';}
+  else document.getElementById('jzBudget').textContent='—';
+  document.getElementById('jzList').innerHTML=mr.length===0?'<div style="text-align:center;color:var(--muted);padding:20px;">暂无记录</div>':
+    '<table><thead><tr><th>日期</th><th>类型</th><th>分类</th><th class="text-right">金额</th><th>备注</th><th></th></tr></thead><tbody>'+mr.map(r=>'<tr><td>'+r.date.slice(5)+'</td><td>'+(r.type==='income'?'<span style="color:var(--success)">💰收入</span>':'<span style="color:var(--danger)">💸支出</span>')+'</td><td>'+r.category+'</td><td class="text-right" style="color:'+(r.type==='income'?'var(--success)':'var(--danger)')+'">'+(r.type==='income'?'+':'-')+'¥'+r.amount.toFixed(2)+'</td><td>'+(r.note||'-')+'</td><td><button class="btn" style="background:var(--danger);color:#fff;padding:2px 8px;font-size:11px" onclick="jzDel('+r.id+')">🗑</button></td></tr>').join('')+'</tbody></table>';
+}
+jzRender();
+
+// ===== 理财计算器 =====
+function calcCompound(){const p=+document.getElementById('cpP').value,r=+document.getElementById('cpR').value/100,n=+document.getElementById('cpN').value;const res=p*Math.pow(1+r,n);document.getElementById('cpResult').innerHTML='¥'+res.toFixed(2)+' <span style="font-size:12px;color:var(--muted)">收益 ¥'+(res-p).toFixed(2)+'</span>';}
+function calcLoan(){const amt=+document.getElementById('lnAmt').value*10000,mr=+document.getElementById('lnRate').value/100/12,n=+document.getElementById('lnYr').value*12;const m=amt*mr*Math.pow(1+mr,n)/(Math.pow(1+mr,n)-1);document.getElementById('lnResult').innerHTML='¥'+m.toFixed(2)+'<span style="font-size:12px;color:var(--muted)"> /月</span>';}
+function calcROI(){const s=+document.getElementById('roiS').value,e=+document.getElementById('roiE').value,y=+document.getElementById('roiY').value;if(s<=0||y<=0)return;const t=(e-s)/s*100,a=(Math.pow(e/s,1/y)-1)*100;document.getElementById('roiResult').innerHTML='总 '+t.toFixed(2)+'% <span style="font-size:12px;color:var(--muted)">年化 '+a.toFixed(2)+'%</span>';}
+calcCompound();calcLoan();calcROI();
+
+// ===== 国内电商 =====
+const DE_CSV=`订单号,日期,平台,店铺,SKU,商品名称,数量,单价,实付金额,退款金额,平台扣点,运费,状态
+TB20260601001,2026-06-01,淘宝,时尚女装店,SKU-FS001,夏季连衣裙,2,99.00,188.10,0,9.90,0,已成交
+TB20260601002,2026-06-01,淘宝,时尚女装店,SKU-FS002,短袖T恤,3,49.00,139.65,0,7.35,5,已成交
+TB20260601003,2026-06-01,淘宝,数码潮品店,SKU-DS001,蓝牙耳机,1,159.00,151.05,0,7.95,0,已成交
+TB20260602004,2026-06-02,淘宝,时尚女装店,SKU-FS001,夏季连衣裙,1,99.00,0,99.00,0,0,已退款
+TB20260602005,2026-06-02,淘宝,时尚女装店,SKU-FS003,牛仔短裤,2,79.00,150.10,0,7.90,0,已成交
+TB20260603006,2026-06-03,淘宝,数码潮品店,SKU-DS002,手机壳,5,29.00,137.75,28.70,7.25,0,已成交
+TB20260603007,2026-06-03,淘宝,家居生活馆,SKU-HS001,记忆棉枕头,1,129.00,122.55,0,6.45,0,已成交
+TB20260604008,2026-06-04,淘宝,时尚女装店,SKU-FS002,短袖T恤,1,49.00,46.55,0,2.45,0,已成交
+TB20260605009,2026-06-05,淘宝,家居生活馆,SKU-HS002,遮光窗帘,1,189.00,179.55,0,9.45,0,已成交
+TB20260606010,2026-06-06,淘宝,数码潮品店,SKU-DS001,蓝牙耳机,2,159.00,302.10,0,15.90,0,已成交
+TM20260601001,2026-06-01,天猫,品牌女装旗舰店,SKU-TM001,真丝衬衫,1,299.00,284.05,0,14.95,0,已成交
+TM20260601002,2026-06-01,天猫,品牌女装旗舰店,SKU-TM002,羊毛开衫,1,459.00,436.05,0,22.95,0,已成交
+TM20260602003,2026-06-02,天猫,品牌家电旗舰店,SKU-TM003,空气炸锅,1,399.00,379.05,0,19.95,0,已成交
+TM20260603004,2026-06-03,天猫,品牌女装旗舰店,SKU-TM001,真丝衬衫,1,299.00,0,299.00,0,0,已退款
+TM20260603005,2026-06-03,天猫,品牌家电旗舰店,SKU-TM004,破壁机,1,599.00,569.05,0,29.95,0,已成交
+TM20260604006,2026-06-04,天猫,品牌女装旗舰店,SKU-TM005,羊绒围巾,2,199.00,378.10,0,19.90,0,已成交
+TM20260605007,2026-06-05,天猫,品牌家电旗舰店,SKU-TM003,空气炸锅,1,399.00,379.05,0,19.95,10,已成交
+TM20260606008,2026-06-06,天猫,品牌女装旗舰店,SKU-TM002,羊毛开衫,1,459.00,436.05,0,22.95,0,已成交
+JD20260601001,2026-06-01,京东,京东自营数码,SKU-JD001,机械键盘,1,349.00,331.55,0,17.45,0,已成交
+JD20260601002,2026-06-01,京东,京东自营数码,SKU-JD002,显示器支架,1,199.00,189.05,0,9.95,0,已成交
+JD20260602003,2026-06-02,京东,品质生活馆,SKU-JD003,不锈钢锅具,1,259.00,246.05,0,12.95,0,已成交
+JD20260603004,2026-06-03,京东,京东自营数码,SKU-JD001,机械键盘,1,349.00,0,349.00,0,0,已退款
+JD20260603005,2026-06-03,京东,品质生活馆,SKU-JD004,乳胶床垫,1,899.00,854.05,0,44.95,50,已成交
+JD20260604006,2026-06-04,京东,京东自营数码,SKU-JD005,无线鼠标,3,89.00,253.65,0,13.35,0,已成交
+JD20260605007,2026-06-05,京东,品质生活馆,SKU-JD003,不锈钢锅具,1,259.00,246.05,0,12.95,0,已成交
+JD20260606008,2026-06-06,京东,京东自营数码,SKU-JD002,显示器支架,2,199.00,378.10,0,19.90,0,已成交
+PDD20260601001,2026-06-01,拼多多,优选百货,SKU-PD001,厨房收纳盒,10,9.90,94.05,0,4.95,0,已成交
+PDD20260601002,2026-06-01,拼多多,优选百货,SKU-PD002,一次性抹布,5,6.90,32.78,0,1.73,0,已成交
+PDD20260602003,2026-06-02,拼多多,实惠服饰,SKU-PD003,纯棉袜子,20,3.90,74.10,0,3.90,0,已成交
+PDD20260602004,2026-06-02,拼多多,优选百货,SKU-PD001,厨房收纳盒,5,9.90,47.03,0,2.48,0,已成交
+PDD20260603005,2026-06-03,拼多多,实惠服饰,SKU-PD004,运动短裤,3,29.90,85.22,0,4.49,0,已成交
+PDD20260604006,2026-06-04,拼多多,优选百货,SKU-PD005,硅胶铲子,8,15.90,120.84,15.90,6.36,0,已成交
+PDD20260604007,2026-06-04,拼多多,实惠服饰,SKU-PD003,纯棉袜子,10,3.90,37.05,0,1.95,0,已成交
+PDD20260605008,2026-06-05,拼多多,优选百货,SKU-PD002,一次性抹布,3,6.90,19.67,0,1.04,0,已成交
+PDD20260605009,2026-06-05,拼多多,实惠服饰,SKU-PD006,遮阳帽,2,19.90,37.81,19.90,1.99,0,部分退款
+PDD20260606010,2026-06-06,拼多多,优选百货,SKU-PD001,厨房收纳盒,15,9.90,141.08,0,7.43,0,已成交
+DY20260601001,2026-06-01,抖音,网红美妆店,SKU-DY001,防晒喷雾,1,89.00,80.10,0,8.90,0,已成交
+DY20260601002,2026-06-01,抖音,网红美妆店,SKU-DY002,保湿面膜,2,69.00,124.20,0,13.80,0,已成交
+DY20260602003,2026-06-02,抖音,潮流穿搭号,SKU-DY003,老爹鞋,1,259.00,233.10,0,25.90,0,已成交
+DY20260603004,2026-06-03,抖音,网红美妆店,SKU-DY001,防晒喷雾,1,89.00,0,89.00,0,0,已退款
+DY20260603005,2026-06-03,抖音,潮流穿搭号,SKU-DY004,斜挎包,1,179.00,161.10,0,17.90,0,已成交
+DY20260604006,2026-06-04,抖音,网红美妆店,SKU-DY005,精华液,1,259.00,233.10,0,25.90,0,已成交
+DY20260605007,2026-06-05,抖音,潮流穿搭号,SKU-DY003,老爹鞋,1,259.00,233.10,0,25.90,0,已成交
+DY20260606008,2026-06-06,抖音,网红美妆店,SKU-DY002,保湿面膜,3,69.00,186.30,0,20.70,0,已成交`;
+
+function pCSV(c){const l=c.trim().split('\n'),h=l[0].split(',');return l.slice(1).filter(x=>x.trim()).map(line=>{const c=line.split(','),o={};h.forEach((k,i)=>{const v=c[i];o[k]=(['数量','单价','实付金额','退款金额','平台扣点','运费'].includes(k))?(parseFloat(v)||0):v;});return o;});}
+const deOrders=pCSV(DE_CSV);
+
+// SKU 成本
+const DE_SKU_KEY='sku_costs', DEF_SKU_COSTS={"SKU-FS001":{"purchase":35,"packaging":3,"shipping":5},"SKU-FS002":{"purchase":15,"packaging":2,"shipping":4},"SKU-FS003":{"purchase":28,"packaging":2,"shipping":5},"SKU-DS001":{"purchase":75,"packaging":5,"shipping":5},"SKU-DS002":{"purchase":8,"packaging":2,"shipping":3},"SKU-HS001":{"purchase":45,"packaging":5,"shipping":8},"SKU-HS002":{"purchase":70,"packaging":5,"shipping":10},"SKU-TM001":{"purchase":120,"packaging":8,"shipping":6},"SKU-TM002":{"purchase":200,"packaging":10,"shipping":8},"SKU-TM003":{"purchase":220,"packaging":15,"shipping":15},"SKU-TM004":{"purchase":350,"packaging":20,"shipping":18},"SKU-TM005":{"purchase":85,"packaging":6,"shipping":5},"SKU-JD001":{"purchase":180,"packaging":10,"shipping":10},"SKU-JD002":{"purchase":85,"packaging":8,"shipping":12},"SKU-JD003":{"purchase":120,"packaging":12,"shipping":15},"SKU-JD004":{"purchase":450,"packaging":25,"shipping":40},"SKU-JD005":{"purchase":40,"packaging":3,"shipping":5},"SKU-PD001":{"purchase":3.5,"packaging":1,"shipping":2},"SKU-PD002":{"purchase":2,"packaging":0.5,"shipping":1.5},"SKU-PD003":{"purchase":1.2,"packaging":0.3,"shipping":1},"SKU-PD004":{"purchase":10,"packaging":2,"shipping":4},"SKU-PD005":{"purchase":5,"packaging":1,"shipping":2.5},"SKU-PD006":{"purchase":6,"packaging":1.5,"shipping":3},"SKU-DY001":{"purchase":28,"packaging":3,"shipping":4},"SKU-DY002":{"purchase":18,"packaging":2,"shipping":4},"SKU-DY003":{"purchase":95,"packaging":8,"shipping":10},"SKU-DY004":{"purchase":65,"packaging":5,"shipping":7},"SKU-DY005":{"purchase":85,"packaging":5,"shipping":5}};
+let deSkuCosts={};try{const s=localStorage.getItem(DE_SKU_KEY);deSkuCosts=s?JSON.parse(s):JSON.parse(JSON.stringify(DEF_SKU_COSTS));localStorage.setItem(DE_SKU_KEY,JSON.stringify(deSkuCosts));}catch(e){}
+
+function deFiltered(){
+  let o=deOrders;const pf=document.getElementById('dePlatform').value;if(pf!=='全部')o=o.filter(x=>x.平台===pf);
+  const df=document.getElementById('deDateFrom').value,dt=document.getElementById('deDateTo').value;if(df)o=o.filter(x=>x.日期>=df);if(dt)o=o.filter(x=>x.日期<=dt);return o;
+}
+
+function deRender(){
+  const orders=deFiltered();let g=0,inc=0,ref=0;const pm={},sm={};
+  orders.forEach(o=>{const gmv=o.数量*o.单价;g+=gmv;inc+=o.实付金额;ref+=o.退款金额;
+    const pk=o.平台;if(!pm[pk])pm[pk]={o:0,g:0,i:0,r:0};pm[pk].o++;pm[pk].g+=gmv;pm[pk].i+=o.实付金额;pm[pk].r+=o.退款金额;
+    const sk=o.店铺;if(!sm[sk])sm[sk]={o:0,g:0,i:0,r:0};sm[sk].o++;sm[sk].g+=gmv;sm[sk].i+=o.实付金额;sm[sk].r+=o.退款金额;});
+  document.getElementById('deGMV').textContent='¥'+g.toFixed(2);document.getElementById('deIncome').textContent='¥'+(inc-ref).toFixed(2);
+  document.getElementById('deRefund').textContent='¥'+ref.toFixed(2);document.getElementById('deRate').textContent=(g>0?(ref/g*100):0).toFixed(1)+'%';
+  const tbl=(id,map,cols,fn)=>{const e=Object.entries(map).sort((a,b)=>b[1].i-a[1].i);document.getElementById(id).innerHTML='<table><thead><tr>'+cols.map(c=>'<th class="'+(c.includes('金额')||c.includes('收入')||c.includes('退款')||c.includes('净')?'text-right':'')+'">'+c+'</th>').join('')+'</tr></thead><tbody>'+e.map(([k,d])=>'<tr>'+fn(k,d).map(v=>'<td class="'+(typeof v==='number'?'text-right':'')+'">'+(typeof v==='number'?'¥'+v.toFixed(2):v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';};
+  tbl('dePfTable',pm,['平台','订单','GMV','收入','退款','净收入'],(k,d)=>[k,d.o,d.g,d.i,d.r,d.i-d.r]);
+  tbl('deStTable',sm,['店铺','订单','GMV','收入','退款','净收入'],(k,d)=>[k,d.o,d.g,d.i,d.r,d.i-d.r]);
+
+  // SKU 利润
+  const skuMap={};orders.filter(o=>o.状态==='已成交'||o.状态==='部分退款').forEach(o=>{if(!skuMap[o.SKU])skuMap[o.SKU]={n:o.商品名称,q:0,i:0,f:0};skuMap[o.SKU].q+=o.数量;skuMap[o.SKU].i+=o.实付金额;skuMap[o.SKU].f+=o.平台扣点;});
+  const rows=Object.entries(skuMap).map(([sku,d])=>{const c=deSkuCosts[sku]||{purchase:0,packaging:0,shipping:0};const uc=c.purchase+c.packaging+c.shipping,tc=uc*d.q+d.f,pf=d.i-tc,m=d.i>0?(pf/d.i*100):0;return{sku,...d,uc,tc,pf,m};}).sort((a,b)=>b.pf-a.pf);
+  document.getElementById('deSkuTable').innerHTML='<table><thead><tr><th>SKU</th><th>商品</th><th class="text-right">销量</th><th class="text-right">收入</th><th class="text-right">成本</th><th class="text-right">毛利</th><th class="text-right">利润率</th></tr></thead><tbody>'+rows.map(r=>'<tr style="'+(r.m<0?'border-left:3px solid var(--danger)':r.m<15?'border-left:3px solid var(--accent)':'')+'"><td>'+r.sku+'</td><td>'+r.n+'</td><td class="text-right">'+r.q+'</td><td class="text-right">¥'+r.i.toFixed(2)+'</td><td class="text-right">¥'+r.tc.toFixed(2)+'</td><td class="text-right" style="color:'+(r.pf<0?'var(--danger)':'var(--success)')+'">¥'+r.pf.toFixed(2)+'</td><td class="text-right">'+r.m.toFixed(1)+'%</td></tr>').join('')+'</tbody></table>';
+
+  // 填充筛选
+  const pfs=[...new Set(deOrders.map(o=>o.平台))];if(document.getElementById('dePlatform').options.length<=1)pfs.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;document.getElementById('dePlatform').appendChild(o);});
+  const dates=[...new Set(deOrders.map(o=>o.日期))].sort();if(document.getElementById('deDateFrom').options.length<=1){dates.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;document.getElementById('deDateFrom').appendChild(o);document.getElementById('deDateTo').appendChild(o.cloneNode(true));});document.getElementById('deDateFrom').value=dates[0];document.getElementById('deDateTo').value=dates[dates.length-1];}
+}
+document.getElementById('dePlatform').addEventListener('change',deRender);
+document.getElementById('deDateFrom').addEventListener('change',deRender);
+document.getElementById('deDateTo').addEventListener('change',deRender);
+
+// SKU 成本管理
+function deRenderSkuCosts(){
+  const skus=[...new Set(deOrders.map(o=>o.SKU+':'+o.商品名称))].sort();
+  document.getElementById('deSkuCostTable').innerHTML='<table><thead><tr><th>SKU</th><th>商品</th><th class="text-right">采购¥</th><th class="text-right">包装¥</th><th class="text-right">运费¥</th><th></th></tr></thead><tbody>'+skus.map(k=>{const[sku,name]=k.split(':');const c=deSkuCosts[sku]||{purchase:0,packaging:0,shipping:0};return'<tr><td>'+sku+'</td><td>'+name+'</td><td class="text-right"><input type="number" value="'+c.purchase+'" onchange="deUpdateCost(\''+sku+'\',\'purchase\',this.value)" style="width:70px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:3px;text-align:right"></td><td class="text-right"><input type="number" value="'+c.packaging+'" onchange="deUpdateCost(\''+sku+'\',\'packaging\',this.value)" style="width:70px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:3px;text-align:right"></td><td class="text-right"><input type="number" value="'+c.shipping+'" onchange="deUpdateCost(\''+sku+'\',\'shipping\',this.value)" style="width:70px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:3px;text-align:right"></td><td><button class="btn" style="background:var(--danger);color:#fff;padding:2px 8px;font-size:11px" onclick="delete deSkuCosts[\''+sku+'\'];localStorage.setItem(DE_SKU_KEY,JSON.stringify(deSkuCosts));deRenderSkuCosts();deRenderSkuProfit();">🗑</button></td></tr>';}).join('')+'</tbody></table>';
+}
+function deUpdateCost(sku,field,val){if(!deSkuCosts[sku])deSkuCosts[sku]={purchase:0,packaging:0,shipping:0};deSkuCosts[sku][field]=parseFloat(val)||0;localStorage.setItem(DE_SKU_KEY,JSON.stringify(deSkuCosts));deRenderSkuProfit();}
+function deRenderSkuProfit(){
+  const orders=deOrders.filter(o=>o.状态==='已成交'||o.状态==='部分退款');const sm={};orders.forEach(o=>{if(!sm[o.SKU])sm[o.SKU]={n:o.商品名称,q:0,i:0,f:0};sm[o.SKU].q+=o.数量;sm[o.SKU].i+=o.实付金额;sm[o.SKU].f+=o.平台扣点;});
+  const rows=Object.entries(sm).map(([sku,d])=>{const c=deSkuCosts[sku]||{purchase:0,packaging:0,shipping:0};const uc=c.purchase+c.packaging+c.shipping,tc=uc*d.q+d.f,pf=d.i-tc,m=d.i>0?(pf/d.i*100):0;return{sku,...d,uc,tc,pf,m};}).sort((a,b)=>b.pf-a.pf);
+  document.getElementById('deSkuProfitTable').innerHTML='<table><thead><tr><th>SKU</th><th>商品</th><th class="text-right">销量</th><th class="text-right">收入</th><th class="text-right">成本</th><th class="text-right">毛利</th><th class="text-right">利润率</th></tr></thead><tbody>'+rows.map(r=>'<tr style="'+(r.m<0?'border-left:3px solid var(--danger)':r.m<15?'border-left:3px solid var(--accent)':'')+'"><td>'+r.sku+'</td><td>'+r.n+'</td><td class="text-right">'+r.q+'</td><td class="text-right">¥'+r.i.toFixed(2)+'</td><td class="text-right">¥'+r.tc.toFixed(2)+'</td><td class="text-right" style="color:'+(r.pf<0?'var(--danger)':'var(--success)')+'">¥'+r.pf.toFixed(2)+'</td><td class="text-right">'+r.m.toFixed(1)+'%</td></tr>').join('')+'</tbody></table>';
+}
+deRender();
+document.getElementById('tab-domestic').querySelectorAll('.sub-tab').forEach(t=>{t.addEventListener('click',function(){const s=this.dataset.sub;['dashboard','skuprofit','reconcile'].forEach(x=>{document.getElementById('sub-'+x).style.display=x===s?'block':'none';});this.parentElement.querySelectorAll('.sub-tab').forEach(x=>x.classList.remove('active'));this.classList.add('active');if(s==='dashboard')deRender();if(s==='skuprofit'){deRenderSkuCosts();deRenderSkuProfit();}});});
+
+// ===== 平台对账（精简版） =====
+const BILL_CSV={淘宝:`结算日期,订单号,商品,订单金额,退款金额,平台扣点,花呗/信用卡手续费,营销推广费,实际结算金额
+2026-06-07,TB20260601001,夏季连衣裙,188.10,0,9.90,1.13,0,177.07
+2026-06-07,TB20260601002,短袖T恤,139.65,0,7.35,0.84,0,131.46
+2026-06-07,TB20260601003,蓝牙耳机,151.05,0,7.95,0,0,143.10
+2026-06-08,TB20260602004,夏季连衣裙,99.00,99.00,0,0,0,0
+2026-06-08,TB20260602005,牛仔短裤,150.10,0,7.90,0.90,0,141.30
+2026-06-09,TB20260603006,手机壳,137.75,0,7.25,0.83,5.00,124.67
+2026-06-09,TB20260603007,记忆棉枕头,122.55,0,6.45,0,0,116.10
+2026-06-10,TB20260604008,短袖T恤,46.55,0,2.45,0,0,44.10
+2026-06-11,TB20260605009,遮光窗帘,179.55,0,9.45,0,0,170.10
+2026-06-12,TB20260606010,蓝牙耳机,302.10,0,15.90,1.81,0,284.39`,京东:`结算周期,订单号,商品,订单金额,退款,平台佣金,京东物流费,活动费,实际打款
+2026-06-08~2026-06-14,JD20260601001,机械键盘,331.55,0,17.45,8.00,0,306.10
+2026-06-08~2026-06-14,JD20260601002,显示器支架,189.05,0,9.95,6.00,0,173.10
+2026-06-08~2026-06-14,JD20260602003,不锈钢锅具,246.05,0,12.95,10.00,0,223.10
+2026-06-15~2026-06-21,JD20260603004,机械键盘,349.00,349.00,0,0,0,0
+2026-06-15~2026-06-21,JD20260603005,乳胶床垫,854.05,0,44.95,50.00,20.00,739.10
+2026-06-15~2026-06-21,JD20260604006,无线鼠标,253.65,0,13.35,6.00,0,234.30
+2026-06-22~2026-06-28,JD20260605007,不锈钢锅具,246.05,0,12.95,10.00,0,223.10
+2026-06-22~2026-06-28,JD20260606008,显示器支架,378.10,0,19.90,12.00,0,346.20`,拼多多:`账单日期,订单号,商品名称,买家实付,退款金额,平台服务费,活动保证金扣除,技术服务费,罚款,实际到账
+2026-06-08,PDD20260601001,厨房收纳盒,94.05,0,4.95,0,0.94,0,88.16
+2026-06-08,PDD20260601002,一次性抹布,32.78,0,1.73,0,0.33,0,30.72
+2026-06-09,PDD20260602003,纯棉袜子,74.10,0,3.90,0,0.74,0,69.46
+2026-06-09,PDD20260602004,厨房收纳盒,47.03,0,2.48,5.00,0.47,0,39.08
+2026-06-10,PDD20260603005,运动短裤,85.22,0,4.49,0,0.85,0,79.88
+2026-06-11,PDD20260604006,硅胶铲子,120.84,0,6.36,0,1.21,0,113.27
+2026-06-11,PDD20260604007,纯棉袜子,37.05,0,1.95,0,0.37,0,34.73
+2026-06-12,PDD20260605008,一次性抹布,19.67,0,1.04,0,0.20,0,18.43
+2026-06-12,PDD20260605009,遮阳帽,37.81,19.90,1.99,0,0.38,10.00,5.54
+2026-06-13,PDD20260606010,厨房收纳盒,141.08,0,7.43,0,5.00,0,128.65`,抖音:`结算日期,订单号,商品,订单金额,退款,平台服务费,达人佣金,广告费(千川),渠道分成,实际结算
+2026-06-08,DY20260601001,防晒喷雾,80.10,0,8.90,16.02,0,0,55.18
+2026-06-08,DY20260601002,保湿面膜,124.20,0,13.80,24.84,0,0,85.56
+2026-06-09,DY20260602003,老爹鞋,233.10,0,25.90,46.62,15.00,0,145.58
+2026-06-10,DY20260603004,防晒喷雾,89.00,89.00,0,0,0,0,0
+2026-06-10,DY20260603005,斜挎包,161.10,0,17.90,32.22,0,0,110.98
+2026-06-11,DY20260604006,精华液,233.10,0,25.90,46.62,20.00,0,140.58
+2026-06-12,DY20260605007,老爹鞋,233.10,0,25.90,46.62,0,0,160.58
+2026-06-13,DY20260606008,保湿面膜,186.30,0,20.70,37.26,0,0,128.34`};
+const REC_MAP={淘宝:{oid:'订单号',oamt:'订单金额',ref:'退款金额',pfee:'平台扣点',settle:'实际结算金额',other:['花呗/信用卡手续费','营销推广费']},京东:{oid:'订单号',oamt:'订单金额',ref:'退款',pfee:'平台佣金',settle:'实际打款',other:['京东物流费','活动费']},拼多多:{oid:'订单号',oamt:'买家实付',ref:'退款金额',pfee:'平台服务费',settle:'实际到账',other:['技术服务费','活动保证金扣除','罚款']},抖音:{oid:'订单号',oamt:'订单金额',ref:'退款',pfee:'平台服务费',settle:'实际结算',other:['达人佣金','广告费(千川)','渠道分成']}};
+let lastRecDiffs=[];
+
+function runReconcile(){
+  const pf=document.getElementById('recPlatform').value;if(!pf||!BILL_CSV[pf])return alert('请选择平台');
+  const m=REC_MAP[pf];const bills=pCSV(BILL_CSV[pf]);const bm={};bills.forEach(b=>bm[b[m.oid]]=b);
+  const ours=deOrders.filter(o=>o.平台===pf);const diffs=[];let match=0;
+  ours.forEach(our=>{const oid=our.订单号;const bill=bm[oid];if(!bill){diffs.push({oid,prod:our.商品名称,type:'平台无此订单',detail:'我方有记录，平台无'});return;}
+    const op=our.实付金额,oref=our.退款金额,ofee=our.平台扣点,ba=bill[m.oamt]||0,br=bill[m.ref]||0,bf=bill[m.pfee]||0;const issues=[];
+    if(our.状态==='已退款'){if(Math.abs(oref-br)>0.01)issues.push('退款差异');}
+    else{if(Math.abs(op-ba)>0.01)issues.push('金额差异');}
+    if(!(our.状态==='已退款')&&(oref>0||br>0)&&Math.abs(oref-br)>0.01)issues.push('退款差异');
+    if(Math.abs(ofee-bf)>0.01)issues.push('扣点差异');
+    if(issues.length){diffs.push({oid,prod:our.商品名称,type:issues.join(';'),detail:issues.join(';'),ourAmt:op,ourRef:oref,billAmt:ba,billRef:br});}else match++;
+  });
+  lastRecDiffs=diffs;const da=diffs.reduce((s,d)=>s+Math.abs(d.ourAmt-d.billAmt)+Math.abs(d.ourRef-d.billRef),0);
+  document.getElementById('recSummary').style.display='grid';document.getElementById('recTotal').textContent=ours.length;
+  document.getElementById('recMatch').textContent=match;document.getElementById('recDiff').textContent=diffs.length;
+  document.getElementById('recAmt').textContent='¥'+da.toFixed(2);
+  document.getElementById('recExport').style.display=diffs.length?'inline-block':'none';
+  document.getElementById('recResult').innerHTML=diffs.length?'<table><thead><tr><th>订单号</th><th>商品</th><th class="text-right">我方金额</th><th class="text-right">平台金额</th><th>问题</th></tr></thead><tbody>'+diffs.map(d=>'<tr><td>'+d.oid+'</td><td>'+d.prod+'</td><td class="text-right">¥'+d.ourAmt.toFixed(2)+'</td><td class="text-right">¥'+d.billAmt.toFixed(2)+'</td><td style="color:var(--danger)">'+d.detail+'</td></tr>').join('')+'</tbody></table>':'<div style="text-align:center;color:var(--success);padding:20px;">✅ 全部对平</div>';
+}
+function exportReport(){if(!lastRecDiffs.length)return;let csv='订单号,商品,我方金额,平台金额,问题\n';lastRecDiffs.forEach(d=>{csv+=d.oid+','+d.prod+','+d.ourAmt+','+d.billAmt+',\"'+d.detail+'\"\n';});const b=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='对账差异.csv';a.click();}
+
+// ===== 跨境电商 =====
+const CB_CSV=`订单号,日期,平台,站点/市场,店铺,SKU,商品名称,数量,单价,币种,实付金额,退款金额,平台费用,物流费,状态
+AMZ-US-001,2026-06-01,Amazon,美国站,HomePro,SKU-CB001,Yoga Mat,3,29.99,USD,89.97,0,13.50,18.00,已成交
+AMZ-US-002,2026-06-01,Amazon,美国站,HomePro,SKU-CB002,Resistance Bands,5,14.99,USD,74.95,0,11.24,12.00,已成交
+AMZ-EU-003,2026-06-02,Amazon,德国站,HomePro,SKU-CB001,Yoga Mat,1,29.99,EUR,29.99,0,4.50,6.50,已成交
+AMZ-US-004,2026-06-02,Amazon,美国站,TechGear,SKU-CB003,Wireless Charger,2,19.99,USD,39.98,0,6.00,8.00,已成交
+AMZ-JP-005,2026-06-03,Amazon,日本站,HomePro,SKU-CB004,Storage Box Set,4,1200,JPY,4800,0,720,0,已成交
+AMZ-US-006,2026-06-03,Amazon,美国站,HomePro,SKU-CB001,Yoga Mat,1,29.99,USD,0,29.99,0,0,已退款
+AMZ-US-007,2026-06-04,Amazon,美国站,TechGear,SKU-CB005,LED Desk Lamp,2,24.99,USD,49.98,0,7.50,10.00,已成交
+AMZ-EU-008,2026-06-05,Amazon,英国站,HomePro,SKU-CB002,Resistance Bands,3,12.99,GBP,38.97,0,5.85,9.00,已成交
+AMZ-US-009,2026-06-05,Amazon,美国站,TechGear,SKU-CB003,Wireless Charger,1,19.99,USD,19.99,0,3.00,4.00,已成交
+AMZ-US-010,2026-06-06,Amazon,美国站,HomePro,SKU-CB006,Meditation Cushion,2,39.99,USD,79.98,0,12.00,16.00,已成交
+SHP-SG-001,2026-06-01,Shopee,新加坡站,BeautyHub,SKU-CB007,Face Serum,2,25.90,SGD,51.80,0,5.18,4.00,已成交
+SHP-MY-002,2026-06-01,Shopee,马来西亚站,BeautyHub,SKU-CB007,Face Serum,3,89.90,MYR,269.70,0,26.97,8.00,已成交
+SHP-TH-003,2026-06-02,Shopee,泰国站,BeautyHub,SKU-CB008,Sheet Mask Pack,5,150,THB,750,0,75.00,15.00,已成交
+SHP-SG-004,2026-06-03,Shopee,新加坡站,BeautyHub,SKU-CB009,Sunscreen SPF50,1,19.90,SGD,19.90,0,1.99,3.00,已成交
+SHP-PH-005,2026-06-03,Shopee,菲律宾站,FashionGo,SKU-CB010,Cotton Dress,2,599,PHP,1198,0,119.80,50.00,已成交
+SHP-MY-006,2026-06-04,Shopee,马来西亚站,BeautyHub,SKU-CB008,Sheet Mask Pack,3,35.90,MYR,107.70,35.90,0,0,已退款
+SHP-SG-007,2026-06-05,Shopee,新加坡站,FashionGo,SKU-CB011,Silk Scarf,1,35.90,SGD,35.90,0,3.59,3.00,已成交
+SHP-TH-008,2026-06-06,Shopee,泰国站,BeautyHub,SKU-CB007,Face Serum,1,890,THB,890,0,89.00,5.00,已成交
+SHF-001,2026-06-01,Shopify,美国市场,OwnBrand Store,SKU-CB012,Handmade Candle,2,34.99,USD,69.98,0,2.03,12.00,已成交
+SHF-002,2026-06-02,Shopify,欧洲市场,OwnBrand Store,SKU-CB013,Artisan Soap Set,4,24.99,EUR,99.96,0,2.90,18.00,已成交
+SHF-003,2026-06-03,Shopify,美国市场,OwnBrand Store,SKU-CB012,Handmade Candle,1,34.99,USD,0,34.99,0,0,已退款
+SHF-004,2026-06-04,Shopify,英国市场,OwnBrand Store,SKU-CB014,Wool Blanket,1,79.99,GBP,79.99,0,2.32,15.00,已成交
+SHF-005,2026-06-05,Shopify,美国市场,OwnBrand Store,SKU-CB015,Leather Journal,3,45.00,USD,135.00,0,3.92,18.00,已成交
+SHF-006,2026-06-06,Shopify,欧洲市场,OwnBrand Store,SKU-CB013,Artisan Soap Set,2,24.99,EUR,49.98,0,1.45,9.00,已成交
+TK-US-001,2026-06-01,TikTok Shop,美国站,ViralFinds,SKU-CB016,Fidget Toy Set,10,9.99,USD,99.90,0,19.98,15.00,已成交
+TK-UK-002,2026-06-02,TikTok Shop,英国站,ViralFinds,SKU-CB017,Phone Grip Stand,5,7.99,GBP,39.95,0,7.99,8.00,已成交
+TK-US-003,2026-06-03,TikTok Shop,美国站,ViralFinds,SKU-CB018,Mini Projector,1,49.99,USD,49.99,49.99,0,0,已退款
+TK-ID-004,2026-06-04,TikTok Shop,印尼站,ViralFinds,SKU-CB019,Bamboo Utensils,8,45000,IDR,360000,0,72000,25000,已成交
+TK-US-005,2026-06-05,TikTok Shop,美国站,ViralFinds,SKU-CB016,Fidget Toy Set,5,9.99,USD,49.95,0,9.99,8.00,已成交
+TK-UK-006,2026-06-06,TikTok Shop,英国站,ViralFinds,SKU-CB020,LED Strip Light,3,14.99,GBP,44.97,0,8.99,6.00,已成交`;
+const cbOrders=pCSV(CB_CSV);
+const CB_RATE_KEY='cb_rates', DEF_CB_RATES={USD:1,CNY:7.25,EUR:0.92,GBP:0.78,JPY:150,SGD:1.34,MYR:4.68,THB:36.2,PHP:55.8,IDR:16200};
+let cbRates={};try{const s=localStorage.getItem(CB_RATE_KEY);cbRates=s?JSON.parse(s):{...DEF_CB_RATES};localStorage.setItem(CB_RATE_KEY,JSON.stringify(cbRates));}catch(e){cbRates={...DEF_CB_RATES};}
+const cbToUSD=(a,c)=>a/(cbRates[c]||1), cbFromUSD=(u,c)=>u*(cbRates[c]||1);
+const CB_SKU_KEY='cb_sku_costs', DEF_CB_COSTS={"SKU-CB001":{"purchase":28,"firstMile":15,"misc":3},"SKU-CB002":{"purchase":6,"firstMile":5,"misc":2},"SKU-CB003":{"purchase":35,"firstMile":5,"misc":3},"SKU-CB004":{"purchase":25,"firstMile":12,"misc":5},"SKU-CB005":{"purchase":30,"firstMile":8,"misc":3},"SKU-CB006":{"purchase":38,"firstMile":18,"misc":4},"SKU-CB007":{"purchase":12,"firstMile":3,"misc":2},"SKU-CB008":{"purchase":3,"firstMile":2,"misc":1},"SKU-CB009":{"purchase":10,"firstMile":3,"misc":2},"SKU-CB010":{"purchase":22,"firstMile":6,"misc":3},"SKU-CB011":{"purchase":30,"firstMile":4,"misc":3},"SKU-CB012":{"purchase":18,"firstMile":6,"misc":4},"SKU-CB013":{"purchase":15,"firstMile":5,"misc":3},"SKU-CB014":{"purchase":110,"firstMile":20,"misc":5},"SKU-CB015":{"purchase":28,"firstMile":5,"misc":4},"SKU-CB016":{"purchase":3,"firstMile":3,"misc":1},"SKU-CB017":{"purchase":4,"firstMile":3,"misc":1},"SKU-CB018":{"purchase":160,"firstMile":10,"misc":5},"SKU-CB019":{"purchase":6,"firstMile":2,"misc":1},"SKU-CB020":{"purchase":12,"firstMile":4,"misc":2}};
+let cbSkuCosts={};try{const s=localStorage.getItem(CB_SKU_KEY);cbSkuCosts=s?JSON.parse(s):JSON.parse(JSON.stringify(DEF_CB_COSTS));localStorage.setItem(CB_SKU_KEY,JSON.stringify(cbSkuCosts));}catch(e){}
+
+function cbFiltered(){let o=cbOrders;const pf=document.getElementById('cbPf').value;if(pf!=='全部')o=o.filter(x=>x.平台===pf);return o;}
+
+function cbCompute(orders,disp){
+  let g=0,inc=0,ref=0;const pm={},sm={},cm={};
+  orders.forEach(o=>{const gmv=o.数量*o.单价,uGMV=cbToUSD(gmv,o.币种),uPaid=cbToUSD(o.实付金额,o.币种),uRef=cbToUSD(o.退款金额,o.币种);g+=uGMV;inc+=uPaid;ref+=uRef;
+    const uk=(m,k,v)=>{if(!m[k])m[k]={o:0,g:0,i:0,r:0};m[k].o++;m[k].g+=v.g;m[k].i+=v.i;m[k].r+=v.r;};
+    uk(pm,o.平台,{g:uGMV,i:uPaid,r:uRef});uk(sm,o['站点/市场'],{g:uGMV,i:uPaid,r:uRef});uk(cm,o.币种,{g:uGMV,i:uPaid,r:uRef});
+  });
+  return{g,inc,ref,pm,sm,cm};
+}
+
+function cbRender(){
+  const disp=document.getElementById('cbDisp').value;const orders=cbFiltered();const d=cbCompute(orders,disp);
+  document.getElementById('cbGMV').textContent=(disp==='CNY'?'¥':'$')+cbFromUSD(d.g,disp).toFixed(0);
+  document.getElementById('cbInc').textContent=(disp==='CNY'?'¥':'$')+cbFromUSD(d.inc-d.ref,disp).toFixed(0);
+  document.getElementById('cbRef').textContent=(disp==='CNY'?'¥':'$')+cbFromUSD(d.ref,disp).toFixed(0);
+
+  // 利润
+  let tProf=0;orders.forEach(o=>{const c=cbSkuCosts[o.SKU]||{purchase:0,firstMile:0,misc:0};const incCNY=cbToUSD(o.实付金额,o.币种)*cbRates.CNY;const refCNY=cbToUSD(o.退款金额,o.币种)*cbRates.CNY;const gc=(c.purchase+c.firstMile+c.misc)*o.数量;const pf=cbToUSD(o.平台费用+o.物流费,o.币种)*cbRates.CNY;const fx=incCNY*.015;tProf+=incCNY-refCNY-gc-pf-fx;});
+  document.getElementById('cbProfit').textContent='¥'+tProf.toFixed(0);
+
+  const tbl2=(id,map,disp,cols)=>{const e=Object.entries(map).sort((a,b)=>b[1].i-a[1].i);document.getElementById(id).innerHTML='<table><thead><tr>'+cols.map(c=>'<th class="'+(c.includes('单')?'':'text-right')+'">'+c+'</th>').join('')+'</tr></thead><tbody>'+e.map(([k,d])=>'<tr><td>'+k+'</td><td class="text-center">'+d.o+'</td>'+['g','i','r'].map(f=>'<td class="text-right">'+(disp==='CNY'?'¥':'$')+cbFromUSD(d[f],disp).toFixed(0)+'</td>').join('')+'<td class="text-right">'+(disp==='CNY'?'¥':'$')+cbFromUSD(d.i-d.r,disp).toFixed(0)+'</td></tr>').join('')+'</tbody></table>';};
+  tbl2('cbPfTable',d.pm,disp,['平台','订单','GMV','收入','退款','净收入']);
+  tbl2('cbStTable',d.sm,disp,['站点','订单','GMV','收入','退款','净收入']);
+
+  const ce=Object.entries(d.cm).sort((a,b)=>b[1].g-a[1].g);
+  document.getElementById('cbCurTable').innerHTML='<table><thead><tr><th>币种</th><th class="text-center">订单</th><th class="text-right">折合'+disp+'</th><th class="text-right">原始GMV</th></tr></thead><tbody>'+ce.map(([cur,dd])=>'<tr><td>'+cur+'</td><td class="text-center">'+dd.o+'</td><td class="text-right">'+(disp==='CNY'?'¥':'$')+cbFromUSD(dd.g,disp).toFixed(0)+'</td><td class="text-right">'+(cur==='JPY'||cur==='IDR'?dd.g*cbRates[cur].toFixed(0):(cur==='USD'?'$':'')+dd.g*cbRates[cur].toFixed(2))+'</td></tr>').join('')+'</tbody></table>';
+
+  const pfs=[...new Set(cbOrders.map(o=>o.平台))];if(document.getElementById('cbPf').options.length<=1)pfs.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;document.getElementById('cbPf').appendChild(o);});
+}
+document.getElementById('cbDisp').addEventListener('change',cbRender);
+document.getElementById('cbPf').addEventListener('change',cbRender);
+
+async function cbFetchRates(){
+  document.getElementById('cbRateStatus').textContent='⏳...';
+  try{const r=await fetch('https://open.er-api.com/v6/latest/USD');const d=await r.json();if(d.rates){Object.keys(DEF_CB_RATES).forEach(k=>{if(k!=='USD'&&d.rates[k])cbRates[k]=d.rates[k];});localStorage.setItem(CB_RATE_KEY,JSON.stringify(cbRates));document.getElementById('cbRateStatus').textContent='✅ '+new Date().toLocaleTimeString();cbRender();}}catch(e){document.getElementById('cbRateStatus').textContent='⚠️ 离线，用缓存';}
+}
+
+function cbRenderSkuCosts(){
+  const skus=[...new Set(cbOrders.map(o=>o.SKU+':'+o.商品名称))].sort();
+  document.getElementById('cbSkuCostTable').innerHTML='<table><thead><tr><th>SKU</th><th>商品</th><th class="text-right">采购¥</th><th class="text-right">头程¥</th><th class="text-right">杂费¥</th><th></th></tr></thead><tbody>'+skus.map(k=>{const[sku,name]=k.split(':');const c=cbSkuCosts[sku]||{purchase:0,firstMile:0,misc:0};return'<tr><td>'+sku+'</td><td>'+name+'</td><td class="text-right"><input type="number" value="'+c.purchase+'" onchange="cbUpdateCost(\''+sku+'\',\'purchase\',this.value)" style="width:70px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:3px;text-align:right"></td><td class="text-right"><input type="number" value="'+c.firstMile+'" onchange="cbUpdateCost(\''+sku+'\',\'firstMile\',this.value)" style="width:70px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:3px;text-align:right"></td><td class="text-right"><input type="number" value="'+c.misc+'" onchange="cbUpdateCost(\''+sku+'\',\'misc\',this.value)" style="width:70px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:3px;text-align:right"></td><td><button class="btn" style="background:var(--danger);color:#fff;padding:2px 8px;font-size:11px" onclick="delete cbSkuCosts[\''+sku+'\'];localStorage.setItem(CB_SKU_KEY,JSON.stringify(cbSkuCosts));cbRenderSkuCosts();cbRenderProfit();">🗑</button></td></tr>';}).join('')+'</tbody></table>';
+}
+function cbUpdateCost(sku,field,val){if(!cbSkuCosts[sku])cbSkuCosts[sku]={purchase:0,firstMile:0,misc:0};cbSkuCosts[sku][field]=parseFloat(val)||0;localStorage.setItem(CB_SKU_KEY,JSON.stringify(cbSkuCosts));cbRenderProfit();}
+function cbRenderProfit(){
+  const orders=cbOrders.filter(o=>o.状态==='已成交'||o.状态==='部分退款');const sm={};orders.forEach(o=>{if(!sm[o.SKU])sm[o.SKU]={n:o.商品名称,q:0,i:0,f:0,s:0};sm[o.SKU].q+=o.数量;sm[o.SKU].i+=cbToUSD(o.实付金额,o.币种)*cbRates.CNY;sm[o.SKU].f+=cbToUSD(o.平台费用,o.币种)*cbRates.CNY;sm[o.SKU].s+=cbToUSD(o.物流费,o.币种)*cbRates.CNY;});
+  const rows=Object.entries(sm).map(([sku,d])=>{const c=cbSkuCosts[sku]||{purchase:0,firstMile:0,misc:0};const uc=c.purchase+c.firstMile+c.misc,tc=uc*d.q+d.f+d.s,fx=d.i*.015,pf=d.i-tc-fx,m=d.i>0?(pf/d.i*100):0;return{sku,...d,uc,tc,fx,pf,m};}).sort((a,b)=>b.pf-a.pf);
+  document.getElementById('cbProfitTable').innerHTML='<table><thead><tr><th>SKU</th><th>商品</th><th class="text-right">销量</th><th class="text-right">收入¥</th><th class="text-right">成本¥</th><th class="text-right">毛利¥</th><th class="text-right">利润率</th></tr></thead><tbody>'+rows.map(r=>'<tr style="'+(r.m<0?'border-left:3px solid var(--danger)':r.m<15?'border-left:3px solid var(--accent)':'')+'"><td>'+r.sku+'</td><td>'+r.n+'</td><td class="text-right">'+r.q+'</td><td class="text-right">¥'+r.i.toFixed(0)+'</td><td class="text-right">¥'+r.tc.toFixed(0)+'</td><td class="text-right" style="color:'+(r.pf<0?'var(--danger)':'var(--success)')+'">¥'+r.pf.toFixed(0)+'</td><td class="text-right">'+r.m.toFixed(1)+'%</td></tr>').join('')+'</tbody></table>';
+}
+cbRender();
+
+function calcVAT(){const p=+document.getElementById('vatPrice').value||0,s=+document.getElementById('vatShip').value||0,d=+document.getElementById('vatDuty').value||0,r=+document.getElementById('vatCountry').value/100,sp=+document.getElementById('vatSell').value||0,iv=(p+s+d)*r,sv=sp*r/(1+r),dv=sv-iv;document.getElementById('vatResult').innerHTML='进口 VAT: '+iv.toFixed(2)+' | 销售 VAT: '+sv.toFixed(2)+' | 实缴: '+(dv>=0?'':'−')+Math.abs(dv).toFixed(2)+(dv<0?'（可退税）':'');}
+
+document.getElementById('tab-crossborder').querySelectorAll('.sub-tab').forEach(t=>{t.addEventListener('click',function(){const s=this.dataset.sub;['cb-dashboard','cb-profit','cb-vat'].forEach(x=>{document.getElementById('sub-'+x).style.display=x===('cb-'+s)?'block':'none';});this.parentElement.querySelectorAll('.sub-tab').forEach(x=>x.classList.remove('active'));this.classList.add('active');if(s==='dashboard')cbRender();if(s==='profit'){cbRenderSkuCosts();cbRenderProfit();}});});
+
+// 个人财务子标签切换
+document.querySelector('#tab-personal').querySelectorAll('.sub-tab').forEach(t=>{t.addEventListener('click',function(){const s=this.dataset.sub;document.getElementById('sub-expense').style.display=s==='expense'?'block':'none';document.getElementById('sub-calc').style.display=s==='calc'?'block':'none';this.parentElement.querySelectorAll('.sub-tab').forEach(x=>x.classList.remove('active'));this.classList.add('active');if(s==='expense')jzRender();});});
+
+function switchTab(tab, sub){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector('.nav-tab[data-tab="'+tab+'"]').classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(sub){
+    const tc = document.getElementById('tab-'+tab);
+    tc.querySelectorAll('.sub-tab').forEach(t=>t.classList.remove('active'));
+    tc.querySelector('.sub-tab[data-sub="'+sub+'"]').classList.add('active');
+  }
+}
+
+// ===== 总览数据聚合 =====
+function updateOverview(){
+  let personalNet=0, domesticInc=0, crossBorderInc=0;
+  // 个人
+  try{ const d=JSON.parse(localStorage.getItem(JZ_KEY)||'[]');const now=new Date();const m=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');const mr=d.filter(r=>r.date.startsWith(m));let inc=0,exp=0;mr.forEach(r=>{if(r.type==='income')inc+=r.amount;else exp+=r.amount;});personalNet=inc-exp;}catch(e){}
+  // 国内电商
+  try{const orders=deOrders;let inc=0,ref=0;orders.forEach(o=>{inc+=o.实付金额;ref+=o.退款金额;});domesticInc=inc-ref;}catch(e){}
+  // 跨境
+  try{const orders=cbOrders;let inc=0,ref=0;orders.forEach(o=>{inc+=cbToUSD(o.实付金额,o.币种)*cbRates.CNY;ref+=cbToUSD(o.退款金额,o.币种)*cbRates.CNY;});crossBorderInc=inc-ref;}catch(e){}
+  document.getElementById('ovPersonal').textContent='¥'+personalNet.toFixed(0);
+  document.getElementById('ovDomestic').textContent='¥'+domesticInc.toFixed(0);
+  document.getElementById('ovCrossBorder').textContent='¥'+crossBorderInc.toFixed(0);
+  document.getElementById('ovTotal').textContent='¥'+(personalNet+domesticInc+crossBorderInc).toFixed(0);
+}
+updateOverview();
+// 延迟刷新确保 DOM 就绪
+setTimeout(()=>{ try{ cbRender(); }catch(e){ console.error('跨境渲染失败:',e); } try{ deRender(); }catch(e){ console.error('国内渲染失败:',e); } }, 150);
+</script>
+</body>
+</html>
